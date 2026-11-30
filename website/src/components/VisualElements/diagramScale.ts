@@ -53,6 +53,14 @@ export const DIAGRAM_SPACE = {
   titleLineGap: SPACE['2'],
   /** Gap between wrapped detail lines. */
   detailLineGap: SPACE['2'],
+  /** Slot row closing a tile: one nested tile per unit, bottom-anchored under the copy.
+      A unit tile is 32px so a 16px mark fits with an 8px inset above and below it —
+      the same step a chip uses inside a box (`--icon-sm` + `--space-1`). */
+  slotRow: SPACE['4'],
+  /** Unit tile edge to its mark and its label: the chip inset, not the box inset. */
+  slotCellPadding: SPACE['1'],
+  /** Unit tile's mark to its label. Tighter than `iconGap`: both live in one unit. */
+  slotMarkGap: SPACE['1'],
   /** Stacked icon layout: icon to title cap. */
   stackIconGap: SPACE['0h'],
   /** Stacked icon layout: cap-to-baseline gap under the icon. */
@@ -129,3 +137,11 @@ export const PROCESS_TILE_SCALE = {
   exitTile: { width: DIAGRAM_GRID * 24, height: DIAGRAM_GRID * 8 },
   mobileExitTile: { width: DIAGRAM_GRID * 28, height: DIAGRAM_GRID * 8 },
 } as const;
+
+/** Width of one slot-row unit: the tile's content box split evenly, `iconGap` gutters.
+    The kit draws units with it and a figure's guards measure against it, so a cell
+    width cannot drift from the row that renders it. */
+export function slotCellWidth(tileWidth: number, count: number) {
+  const content = tileWidth - DIAGRAM_SPACE.tilePadding * 2;
+  return (content - DIAGRAM_SPACE.iconGap * (count - 1)) / count;
+}

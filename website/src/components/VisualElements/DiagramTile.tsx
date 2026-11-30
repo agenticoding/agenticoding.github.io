@@ -1,13 +1,9 @@
 /* eslint-disable react/prop-types -- TypeScript owns prop validation for SVG primitive props. */
 import React, { type CSSProperties } from 'react';
 import { EmojiImage } from './ActorNodes';
-import {
-  centeredEmojiOffset,
-  emojiDisplaySize,
-  OPENMOJI_VIEWBOX_SIZE,
-  type EmojiAsset,
-} from './emojiAssets';
-import { CodeSystemIcon } from './CodeSystemIcon';
+import type { EmojiAsset } from './emojiAssets';
+import { emojiInkFit } from './emojiInk';
+import { SystemIcon, type SystemGlyph } from './SystemIcon';
 import {
   tileToneVars,
   voiceStyle,
@@ -23,6 +19,7 @@ import {
   DIAGRAM_STROKE,
   PROCESS_TILE_SCALE,
   TILE_TYPE,
+  slotCellWidth,
 } from './diagramScale';
 
 type Variant = 'rich' | 'compact' | 'centered' | 'process' | 'label';
@@ -34,7 +31,6 @@ type Density = 'desktop' | 'mobile';
 // the lead icon above the copy when a tile is too narrow to lead with it.
 export type TileHeadingAlign = 'top' | 'center';
 export type TileIconLayout = 'inline' | 'above';
-export type TileIconAnchor = 'nominal' | 'drawn';
 
 type TileHeadingSpec = {
   x: number;
@@ -44,14 +40,20 @@ type TileHeadingSpec = {
   padding: number;
   align: TileHeadingAlign;
   iconLayout: TileIconLayout;
-  /** `size`/`gap`/`anchor` describe the reserved icon column; `topOffset` places the
-      icon in a `top` heading. Always reserved, even when the caller draws no icon. */
+  /** Copy alignment across the tile. `center` centres the icon, the title and every
+      detail line on the tile's axis: the layout a narrow box needs, where left-aligned
+      copy leaves one margin visibly wider than the other. */
+  textAlign: 'start' | 'center';
+  /** `size`/`gap`/`scale` describe the reserved icon column, which is always
+      reserved, even when the caller draws no icon. The icon's vertical optical centre
+      is pinned to the title baseline in every placement, so no offset is authored. */
   icon: {
     size: number;
     gap: number;
-    anchor: TileIconAnchor;
-    topOffset?: number;
     scale: number;
+    /** Whether the tile draws ink here. No ink, no column: a reserved empty column
+        indents the copy by a glyph that does not exist. */
+    drawn: boolean;
   };
   title: { lines: number; topOffset?: number };
   detail: { lines: number; gap?: number };
@@ -66,9 +68,20 @@ export type TileHeadingColumn = {
   textWidth: number;
 };
 
+/** The reserved icon column's box, handed to an animated lead icon so it inherits the
+    kit's placement instead of restating it. */
+export type TileLeadIconBox = { x: number; y: number; size: number };
+
+/** The mark column of one unit tile, handed to `slotRender` so a unit's art inherits
+    the kit's placement instead of restating it. The index says WHICH unit in the row,
+    so a figure can give each cell its own art — a device whose gear turns on its own
+    arrival, for instance — without the kit knowing what a device is. */
+export type TileSlotBox = { x: number; y: number; size: number };
+
 export type TileHeadingIcon =
   | { type: 'emoji'; asset: EmojiAsset; className?: string }
-  | { type: 'code' };
+  | { type: 'system'; glyph: SystemGlyph }
+  | { type: 'render'; render: (box: TileLeadIconBox) => React.ReactNode };
 
 const LABEL_TILE_ICON_SIZE = DIAGRAM_ICON_SIZE.secondary;
 const LABEL_TILE_ICON_X = DIAGRAM_GRID * 3;
@@ -110,19 +123,30 @@ export type DiagramTileProps = {
   detailGap?: number;
   eyebrow?: string;
   icon?: EmojiAsset;
+  /** Draws the lead icon itself, inside the column `icon` would occupy. Use it when the
+      glyph must animate: a spinner needs to pivot on art features the kit cannot see. */
+  iconRender?: (box: TileLeadIconBox) => React.ReactNode;
   iconClassName?: string;
-  systemIcon?: 'code';
+  systemIcon?: SystemGlyph;
   labelAlign?: 'start' | 'center';
   /** Body drawn between the surface and the heading, so a pulse sits under the copy. */
   children?: React.ReactNode;
   align?: TileHeadingAlign;
   iconLayout?: TileIconLayout;
+  /** `center` centres the icon, the title and the detail lines on the tile's axis. */
+  textAlign?: 'start' | 'center';
   iconSize?: number;
-  iconAnchor?: TileIconAnchor;
   showDivider?: boolean;
   detailMaxLines?: number;
-  /** Shrinks the drawn lead icon inside its reserved column without moving the text
-      column, to match an asset's visual weight to its neighbours. 1 = as drawn. */
+  /** Sub-units the box holds, drawn as a bottom row of nested tiles: the accelerator
+      pool's devices, a tier's media. Splits the content box evenly (rich tile only). */
+  slots?: readonly string[];
+  /** Draws a unit's art inside its nested tile: a gear, a plate. Same escape hatch as
+      `iconRender` — the caller owns the mark, so it may animate. Units without it
+      centre their label. */
+  slotRender?: (box: TileSlotBox, index: number) => React.ReactNode;
+  /** Lightens the lead icon inside its reserved column without moving the text column.
+      1 = the ink fills the column. */
   iconScale?: number;
   labelClassName?: string;
   labelIconSize?: number;
@@ -221,7 +245,134 @@ function RichTile(props: DiagramTileProps) {
       {richEyebrow(props, color.label)}
       {richStepLabel(props, color.text)}
       {richHeading(props, spec, color, titleLines, detailLines)}
+      {richSlots(props)}
     </BaseTile>
+  );
+}
+
+/** One 11px voice for every unit label. `LABEL_CHAR` in the figure's tests measures the
+    same voice, so a too-wide label fails there instead of colliding silently. */
+const SLOT_LABEL_STYLE: CSSProperties = {
+  ...voiceStyle('keyword', TILE_TYPE.detail, 600),
+  letterSpacing: '0.06em',
+};
+
+/** The slot row divides a tile into the units it holds: one nested tile per unit, so a
+    box that holds devices reads as a box holding boxes. Cells split the content box
+    evenly, so a tile sized to its own columns (three cells of an 832px band are the
+    replica columns) aligns without the caller passing coordinates. Bottom-anchored,
+    so adding the row never moves the copy or the lead icon above it. */
+function richSlots(props: DiagramTileProps) {
+  const labels = props.slots;
+  if (!labels?.length) return null;
+  const pad = DIAGRAM_SPACE.tilePadding;
+  const gap = DIAGRAM_SPACE.iconGap;
+  const cell = slotCellWidth(props.width, labels.length);
+  const y = props.y + props.height - pad - DIAGRAM_SPACE.slotRow;
+  return (
+    <g>
+      {labels.map((label, index) => (
+        <SlotUnit
+          key={label}
+          index={index}
+          x={props.x + pad + index * (cell + gap)}
+          y={y}
+          width={cell}
+          label={label}
+          render={props.slotRender}
+        />
+      ))}
+    </g>
+  );
+}
+
+/** A unit: its own tile inside the box that holds it. The surface is the page, not the
+    parent's tint — containment by surface step, the way every chip in the book sits in
+    a toned box. Ink stays neutral: a unit is a part, not a new semantic layer. */
+function SlotUnit({
+  index,
+  x,
+  y,
+  width,
+  label,
+  render,
+}: {
+  index: number;
+  x: number;
+  y: number;
+  width: number;
+  label: string;
+  render?: (box: TileSlotBox, index: number) => React.ReactNode;
+}) {
+  const pad = DIAGRAM_SPACE.slotCellPadding;
+  const mark = render ? DIAGRAM_ICON_SIZE.tertiary : 0;
+  return (
+    <g>
+      <SlotUnitSurface x={x} y={y} width={width} />
+      {render?.(
+        {
+          x: x + pad,
+          y: y + (DIAGRAM_SPACE.slotRow - mark) / 2,
+          size: mark,
+        },
+        index
+      )}
+      <SlotLabel x={x} y={y} width={width} mark={mark} label={label} />
+    </g>
+  );
+}
+
+function SlotUnitSurface({
+  x,
+  y,
+  width,
+}: {
+  x: number;
+  y: number;
+  width: number;
+}) {
+  return (
+    <rect
+      x={x}
+      y={y}
+      width={width}
+      height={DIAGRAM_SPACE.slotRow}
+      rx={0}
+      ry={0}
+      fill="var(--surface-page)"
+      stroke="var(--border-default)"
+      strokeWidth={DIAGRAM_STROKE.thin}
+      vectorEffect="non-scaling-stroke"
+    />
+  );
+}
+
+/** A marked unit starts its label past the mark; an unmarked one centres it, the way a
+    label-only chip does. Cap-centring on the row's centre line lines every cell up. */
+function SlotLabel({
+  x,
+  y,
+  width,
+  mark,
+  label,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  mark: number;
+  label: string;
+}) {
+  const pad = DIAGRAM_SPACE.slotCellPadding;
+  return (
+    <text
+      x={mark ? x + pad + mark + DIAGRAM_SPACE.slotMarkGap : x + width / 2}
+      y={y + DIAGRAM_SPACE.slotRow / 2 + DIAGRAM_HALF}
+      textAnchor={mark ? undefined : 'middle'}
+      fill="var(--text-body)"
+      style={SLOT_LABEL_STYLE}
+    >
+      {label}
+    </text>
   );
 }
 
@@ -250,7 +401,10 @@ function richHeadingPaint(
   return {
     titleFill: color.title,
     detailFill: color.muted,
+    // Both the rule and a house glyph speak the tile's tone; a chromatic tile whose
+    // glyph stayed gray read as two unrelated colours in one box.
     dividerColor: color.accent,
+    iconColor: color.accent,
     titleStyle: voiceStyle(props.titleVoice ?? 'spec', TILE_TYPE.title, 700),
     detailStyle: voiceStyle('keyword', TILE_TYPE.detail, 400),
   };
@@ -312,7 +466,8 @@ function richHeadingSpec(props: DiagramTileProps): TileHeadingSpec {
     padding: DIAGRAM_SPACE.tilePadding,
     align: props.align ?? 'top',
     iconLayout: props.iconLayout ?? 'inline',
-    icon: richIconSpec(props, eyebrow),
+    textAlign: props.textAlign ?? 'start',
+    icon: richIconSpec(props),
     title: {
       lines: 0,
       topOffset: eyebrow ? DIAGRAM_GRID * 8 : DIAGRAM_GRID * 3,
@@ -322,16 +477,12 @@ function richHeadingSpec(props: DiagramTileProps): TileHeadingSpec {
   };
 }
 
-function richIconSpec(
-  props: DiagramTileProps,
-  eyebrow: boolean
-): TileHeadingSpec['icon'] {
+function richIconSpec(props: DiagramTileProps): TileHeadingSpec['icon'] {
   return {
     size: props.iconSize ?? richIconSize(props),
     gap: DIAGRAM_SPACE.iconGap,
-    anchor: props.iconAnchor ?? 'nominal',
-    topOffset: eyebrow ? DIAGRAM_GRID * 6 : DIAGRAM_GRID * 4,
     scale: props.iconScale ?? 1,
+    drawn: Boolean(props.icon || props.iconRender || props.systemIcon),
   };
 }
 
@@ -351,6 +502,9 @@ function richDividerLead(
   eyebrow: boolean
 ): number | undefined {
   if (props.showDivider === false) return undefined;
+  // A stacked icon already separates the title from its copy; the rule would land on
+  // the first detail line, because the stacked lead is one step shorter.
+  if (props.iconLayout === 'above') return undefined;
   return eyebrow ? DIAGRAM_GRID * 2 : DIAGRAM_SPACE.dividerLead;
 }
 
@@ -362,7 +516,8 @@ function richIconSize(props: DiagramTileProps) {
 }
 
 function richHeadingIcon(props: DiagramTileProps): TileHeadingIcon | undefined {
-  if (props.systemIcon === 'code') return { type: 'code' };
+  if (props.iconRender) return { type: 'render', render: props.iconRender };
+  if (props.systemIcon) return { type: 'system', glyph: props.systemIcon };
   if (props.icon)
     return { type: 'emoji', asset: props.icon, className: props.iconClassName };
   return undefined;
@@ -390,6 +545,7 @@ function TileHeading({
   titleFill,
   detailFill,
   dividerColor,
+  iconColor,
   titleStyle,
   detailStyle,
 }: {
@@ -400,20 +556,23 @@ function TileHeading({
   titleFill: string;
   detailFill: string;
   dividerColor: string;
+  iconColor: string;
   titleStyle: CSSProperties;
   detailStyle: CSSProperties;
 }) {
   const column = tileHeadingColumn(spec);
   const stack = tileHeadingStack(spec);
+  const anchor = spec.textAlign === 'center' ? 'middle' : 'start';
   return (
     <>
-      {headingIcon(icon, column, spec.icon.scale)}
+      {headingIcon(icon, column, spec.icon.scale, iconColor)}
       {headingTitle(
         column.textX,
         stack.titleY,
         titleLines,
         titleFill,
-        titleStyle
+        titleStyle,
+        anchor
       )}
       {headingDivider(spec, column, stack.dividerY, dividerColor)}
       {headingDetail(
@@ -421,7 +580,8 @@ function TileHeading({
         stack.detailY,
         detailLines,
         detailFill,
-        detailStyle
+        detailStyle,
+        anchor
       )}
     </>
   );
@@ -432,17 +592,8 @@ function headingTitle(
   y: number,
   lines: readonly string[],
   fill: string,
-  style: CSSProperties
-) {
-  return <TextLines x={x} y={y} lines={lines} fill={fill} style={style} />;
-}
-
-function headingDetail(
-  x: number,
-  y: number,
-  lines: readonly string[],
-  fill: string,
-  style: CSSProperties
+  style: CSSProperties,
+  anchor: 'start' | 'middle'
 ) {
   return (
     <TextLines
@@ -451,6 +602,27 @@ function headingDetail(
       lines={lines}
       fill={fill}
       style={style}
+      anchor={anchor}
+    />
+  );
+}
+
+function headingDetail(
+  x: number,
+  y: number,
+  lines: readonly string[],
+  fill: string,
+  style: CSSProperties,
+  anchor: 'start' | 'middle'
+) {
+  return (
+    <TextLines
+      x={x}
+      y={y}
+      lines={lines}
+      fill={fill}
+      style={style}
+      anchor={anchor}
       gap={DIAGRAM_SPACE.detailLineGap}
     />
   );
@@ -463,9 +635,11 @@ function headingDivider(
   color: string
 ) {
   if (dividerY === null) return null;
+  // A centred heading's rule spans the copy's measure, not a column it no longer has.
+  const x1 = spec.textAlign === 'center' ? spec.x + spec.padding : column.textX;
   return (
     <line
-      x1={column.textX}
+      x1={x1}
       y1={dividerY}
       x2={spec.x + spec.width - spec.padding}
       y2={dividerY}
@@ -480,19 +654,24 @@ function headingDivider(
 function headingIcon(
   icon: TileHeadingIcon | undefined,
   column: TileHeadingColumn,
-  scale: number
+  scale: number,
+  color: string
 ) {
   if (!icon) return null;
-  if (icon.type === 'code') return headingCodeIcon(column);
-  return headingEmojiIcon(icon, column, scale);
-}
-
-function headingCodeIcon(column: TileHeadingColumn) {
+  if (icon.type === 'render')
+    return icon.render({
+      x: column.icon.x,
+      y: column.icon.y,
+      size: column.iconSize,
+    });
+  if (icon.type === 'emoji') return headingEmojiIcon(icon, column, scale);
   return (
-    <CodeSystemIcon
+    <SystemIcon
+      glyph={icon.glyph}
       x={column.icon.x}
       y={column.icon.y}
       size={column.iconSize}
+      color={color}
     />
   );
 }
@@ -517,21 +696,24 @@ function headingEmojiIcon(
 /** The icon's reserved column and the text column beside it. Depends on line counts
     only through the centred-icon placement, so a `top` caller may measure text first. */
 export function tileHeadingColumn(spec: TileHeadingSpec): TileHeadingColumn {
-  const display = emojiDisplaySize(spec.icon.size);
-  const offset = centeredEmojiOffset(spec.icon.size);
-  const textX = headingTextX(spec, display);
-  const titleY = headingTitleY(spec, display);
+  const size = spec.icon.size;
+  const textX = headingTextX(spec, size);
+  const titleY = headingTitleY(spec, size);
   return {
-    icon: headingIconBox(spec, titleY, display, offset),
-    iconSize: spec.icon.size,
+    icon: headingIconBox(spec, titleY, size),
+    iconSize: size,
     textX,
-    textWidth: spec.x + spec.width - spec.padding - textX,
+    // A centred column is the tile's whole measure, not the space right of the axis.
+    textWidth:
+      spec.textAlign === 'center'
+        ? spec.width - spec.padding * 2
+        : spec.x + spec.width - spec.padding - textX,
   };
 }
 
 function tileHeadingStack(spec: TileHeadingSpec) {
-  const display = emojiDisplaySize(spec.icon.size);
-  const titleY = headingTitleY(spec, display);
+  const size = spec.icon.size;
+  const titleY = headingTitleY(spec, size);
   const dividerY =
     spec.dividerLead === undefined
       ? null
@@ -541,22 +723,33 @@ function tileHeadingStack(spec: TileHeadingSpec) {
   return {
     titleY,
     dividerY,
-    detailX: headingTextX(spec, display),
+    detailX: headingTextX(spec, size),
     detailY: headingDetailY(spec, titleY),
   };
 }
 
-function headingTitleY(spec: TileHeadingSpec, display: number) {
-  if (spec.align === 'top') return spec.y + (spec.title.topOffset ?? 0);
+function headingTitleY(spec: TileHeadingSpec, size: number) {
   if (spec.iconLayout === 'above') {
-    const top = stackedTop(spec, display);
-    return top + display + DIAGRAM_SPACE.stackIconGap + DIAGRAM_SPACE.stackCap;
+    const top = aboveTop(spec, size);
+    return top + size + DIAGRAM_SPACE.stackIconGap + DIAGRAM_SPACE.stackCap;
   }
+  if (spec.align === 'top') return spec.y + (spec.title.topOffset ?? 0);
   const drawn = spec.detail.lines - 1;
   return spec.y + spec.height / 2 - CENTER_LIFT - CENTER_WEIGHT * drawn;
 }
 
+/** Top edge of the stacked icon. A top-hung heading starts at the tile inset, so its
+    height maths (icon + copy + padding) still holds; a centred one centres the whole
+    block. Both the title baseline and the icon derive from here, so they cannot
+    drift apart. */
+function aboveTop(spec: TileHeadingSpec, size: number) {
+  return spec.align === 'top' ? spec.y + spec.padding : stackedTop(spec, size);
+}
+
 function headingDetailY(spec: TileHeadingSpec, titleY: number) {
+  // The stacked block owns its own title-to-detail lead, so a top-hung heading that
+  // stacks its icon never adds the divider gap on top of it.
+  if (spec.iconLayout === 'above') return titleY + DIAGRAM_SPACE.stackLead;
   if (spec.align === 'top') {
     return (
       titleY +
@@ -565,41 +758,49 @@ function headingDetailY(spec: TileHeadingSpec, titleY: number) {
       (spec.detail.gap ?? 0)
     );
   }
-  return (
-    titleY +
-    (spec.iconLayout === 'above'
-      ? DIAGRAM_SPACE.stackLead
-      : DIAGRAM_SPACE.detailLead)
-  );
+  return titleY + DIAGRAM_SPACE.detailLead;
 }
 
-function headingTextX(spec: TileHeadingSpec, display: number) {
-  if (spec.iconLayout === 'above') return spec.x + spec.padding;
-  const reach = spec.icon.anchor === 'drawn' ? display : spec.icon.size;
-  return spec.x + spec.padding + reach + spec.icon.gap;
+function headingTextX(spec: TileHeadingSpec, size: number) {
+  // Centred copy ignores the icon column: the icon is centred over it.
+  if (spec.textAlign === 'center') return spec.x + spec.width / 2;
+  // Stacked or unmarked copy starts at the inset; only a drawn icon claims a column.
+  if (spec.iconLayout === 'above' || !spec.icon.drawn)
+    return spec.x + spec.padding;
+  return spec.x + spec.padding + size + spec.icon.gap;
 }
 
-/** Nominal box (what `EmojiImage`/`CodeSystemIcon` take) for the reserved icon. */
-function headingIconBox(
-  spec: TileHeadingSpec,
-  titleY: number,
-  display: number,
-  offset: number
-) {
-  const padX = spec.x + spec.padding;
+/** Nominal box (what `EmojiImage` takes) for the reserved icon. */
+function headingIconBox(spec: TileHeadingSpec, titleY: number, size: number) {
+  const padX =
+    spec.textAlign === 'center'
+      ? spec.x + (spec.width - size) / 2
+      : spec.x + spec.padding;
+  // A top-hung heading hangs from the tile's top edge and the copy below it owns the
+  // rest of the height, so its icon centres on that copy: baseline-centring reads as a
+  // high icon in any tile taller than one line. A centred heading already reads as one
+  // block, so its icon cap-centres on the title line it leads. Stacked placement hangs
+  // from the block's top edge.
+  if (spec.iconLayout === 'above') return { x: padX, y: aboveTop(spec, size) };
   if (spec.align === 'top')
-    return { x: padX, y: spec.y + (spec.icon.topOffset ?? 0) };
-  if (spec.iconLayout === 'above')
-    return { x: padX + offset, y: stackedTop(spec, display) + offset };
-  return {
-    x: padX + offset,
-    y: titleY - DIAGRAM_SPACE.iconLift - display / 2 + offset,
-  };
+    return { x: padX, y: copyCentre(spec, titleY) - size / 2 };
+  return { x: padX, y: titleY - DIAGRAM_SPACE.iconLift - size / 2 };
 }
 
-function stackedTop(spec: TileHeadingSpec, display: number) {
+/** Optical centre of the copy a top-hung heading leads. `headingTitleY` places a
+    centred heading's baseline one lift and one half-line-gap per extra detail line
+    above the block centre, so inverting those two steps gives the block centre — the
+    icon then sits on its copy in a tight house tile and stays with it in a tile that
+    holds slack or a drawing. The steps are named in `diagramScale`; no per-tile
+    offset is authored. */
+function copyCentre(spec: TileHeadingSpec, titleY: number) {
+  if (spec.detail.lines === 0) return titleY - DIAGRAM_SPACE.iconLift;
+  return titleY + CENTER_LIFT + CENTER_WEIGHT * (spec.detail.lines - 1);
+}
+
+function stackedTop(spec: TileHeadingSpec, size: number) {
   const block =
-    display +
+    size +
     DIAGRAM_SPACE.stackIconGap +
     DIAGRAM_SPACE.stackCap +
     DIAGRAM_SPACE.stackLead +
@@ -751,23 +952,13 @@ function labelLayout(props: DiagramTileProps, iconSize: number) {
 function centeredLabelLayout(props: DiagramTileProps, iconSize: number) {
   const textWidth = props.title.length * LABEL_TILE_CHAR_WIDTH;
   if (!props.icon) return { iconX: 0, textX: (props.width - textWidth) / 2 };
-  const icon = labelIconVisualMetrics(props.icon, iconSize);
-  const contentWidth = icon.width + LABEL_TILE_ICON_GAP + textWidth;
+  // Centre the INK, not the box: copy sits beside the glyph the reader sees.
+  const ink = emojiInkFit(props.icon, iconSize);
+  const contentWidth = ink.width + LABEL_TILE_ICON_GAP + textWidth;
   const visualIconX = (props.width - contentWidth) / 2;
   return {
-    iconX: visualIconX + icon.offset - icon.x,
-    textX: visualIconX + icon.width + LABEL_TILE_ICON_GAP,
-  };
-}
-
-function labelIconVisualMetrics(icon: EmojiAsset, iconSize: number) {
-  const displaySize = emojiDisplaySize(iconSize);
-  const scale = displaySize / OPENMOJI_VIEWBOX_SIZE;
-  const bounds = icon.visualBounds ?? { x: 0, width: OPENMOJI_VIEWBOX_SIZE };
-  return {
-    offset: centeredEmojiOffset(iconSize),
-    x: bounds.x * scale,
-    width: bounds.width * scale,
+    iconX: visualIconX - (iconSize - ink.width) / 2,
+    textX: visualIconX + ink.width + LABEL_TILE_ICON_GAP,
   };
 }
 
