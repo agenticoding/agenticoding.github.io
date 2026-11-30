@@ -1,11 +1,19 @@
 import React from 'react';
-import { ArrowMarker, trimPathEnd } from './diagramGeometry';
+import {
+  ArrowMarker,
+  DIAGRAM_ARROW_TIP_TRIM,
+  trimPathEnd,
+} from './diagramGeometry';
 import { DIAGRAM_STROKE } from './diagramScale';
 import { tileToneVars, type DiagramTone } from './diagramTileLayout';
 
 type DiagramArrowProps = {
   d: string;
   markerIdPrefix: string;
+  /** Air between the head's tip and the endpoint it aims at, for a figure whose lanes
+      end on a box edge: the trim alone leaves the tip on the edge, and a box strokes
+      its frame centred there, so the tip paints over the frame's inner half. */
+  tipInset?: number;
   tone?: DiagramTone;
   className?: string;
   label?: string;
@@ -40,6 +48,7 @@ export function DiagramArrowMarkers({
 export function DiagramArrow({
   d,
   markerIdPrefix,
+  tipInset = 0,
   tone = 'neutral',
   className,
   label,
@@ -51,7 +60,7 @@ export function DiagramArrow({
   return (
     <g className={className}>
       <path
-        d={trimPathEnd(d)}
+        d={trimPathEnd(d, DIAGRAM_ARROW_TIP_TRIM + tipInset)}
         fill="none"
         stroke={stroke}
         strokeWidth={DIAGRAM_STROKE.connector}
