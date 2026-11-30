@@ -114,12 +114,14 @@
 }
 
 .leftWorker .workerIdentity {
-  right: 100%;
+  /* Gap comes out of the measure (see IDENTITY_GAP), so the label still ends at
+     the panel edge. */
+  right: calc(100% + var(--fanout-identity-gap));
   text-align: right;
 }
 
 .rightWorker .workerIdentity {
-  left: 100%;
+  left: calc(100% + var(--fanout-identity-gap));
   text-align: left;
 }
 

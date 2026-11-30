@@ -48,6 +48,7 @@ import {
   FLOW_ACTOR_SIZE,
   FLOW_ROW_MIN_HEIGHT,
   FLOW_TOKEN_GEOMETRY,
+  IDENTITY_GAP,
   IDENTITY_MEASURE,
   MIN_ARROW_LEG,
   MIN_CORRIDOR,
@@ -647,7 +648,7 @@ test('the wide desk keeps the identity label while the compact floor drops it', 
     assert.ok(
       Math.abs(
         identityMeasure(width, actorSize) -
-          (actorAnchor(width, actorSize) - actorSize / 2)
+          (actorAnchor(width, actorSize) - actorSize / 2 - IDENTITY_GAP)
       ) < EPS,
       `${width}px: the identity measure is not the rail's own budget`
     );
