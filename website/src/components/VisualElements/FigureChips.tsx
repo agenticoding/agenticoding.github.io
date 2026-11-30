@@ -62,15 +62,15 @@ export function Chip({
 export function ChipGroup({
   label,
   note,
-  /** A stable hook for the group's reserved rail, so the stylesheet never
-   * keys off the human label. */
+  /** A stable hook for the group's chip rail, so the stylesheet never keys off
+   * the human label. */
   kind,
   empty = false,
   children,
 }: {
   label: string;
   /** The group's own sentence, read before its chips: what the numbers mean.
-   * With no members it states the absence the reserved rail would leave. */
+   * With no members it states the absence and the rail is not drawn. */
   note?: string;
   kind?: string;
   /** The group lists nothing: `note` is its absence, not a legend. */
@@ -93,7 +93,10 @@ export function ChipGroup({
           {note}
         </p>
       ) : null}
-      <div className={styles.chipRail}>{children}</div>
+      {/* A group with no members keeps its label and its absence sentence and
+       * draws no rail: an empty flex box still costs the group's gap, and a
+       * reserved one costs rows nothing fills. */}
+      {empty ? null : <div className={styles.chipRail}>{children}</div>}
     </div>
   );
 }

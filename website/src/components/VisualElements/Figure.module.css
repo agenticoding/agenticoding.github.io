@@ -77,12 +77,6 @@
 }
 
 .chipGroup {
-  /* Rows reserved for the most crowded state the group can reach. Chips wrap
-   * by the figure's width, so a rail sized by its members would move everything
-   * below it on every lever move; the runtime strip's tier rules set this per
-   * group and the hardware rail keeps the one row it needs. */
-  --chip-rows: 1;
-
   display: grid;
   gap: var(--space-1);
   min-width: 0;
@@ -99,14 +93,7 @@
 .chipRail {
   display: flex;
   flex-wrap: wrap;
-  align-content: flex-start;
   gap: var(--space-1);
-  /* WHY the row height is --target-sm: a chip is one control tall, and the gap
-   * between rows is the --space-1 the rail already uses. */
-  min-block-size: calc(
-    var(--chip-rows) * var(--target-sm) + (var(--chip-rows) - 1) *
-      var(--space-1)
-  );
 }
 
 .chip {
@@ -197,48 +184,16 @@
   gap: var(--space-2);
 }
 
-/* Both groups keep their rails in every state, so the strip's box is the same
- * box whether it lists nothing or everything. Measured maxima: the broad group
- * reaches seven chips (Any runtime + six engines, when the machine holds rows
- * for all of them) and the narrow one two, so these are the rows each needs, at
- * the widths where they wrap most. */
-.runtimes [data-chip-group='general'] {
-  --chip-rows: 2;
-}
-
-/* A whole column takes the broad group on one line. The threshold is the
- * machine's own worst case, not a device breakpoint: seven chips measure 772 px
- * (2026-11-24), so one row holds from 50rem and the rule asks 51rem for a longer
- * count label. At 42rem DGX Spark and H100 add MLX, wrap to a second row, and
- * grow a box that claimed one. */
-@container (min-width: 51rem) {
-  .runtimes [data-chip-group='general'] {
-    --chip-rows: 1;
-  }
-}
-
-/* A dock-width column wraps the broad group onto three lines and the narrow
- * one onto two; below 15rem it needs a fourth. */
-@container (max-width: 23rem) {
-  .runtimes [data-chip-group='general'] {
-    --chip-rows: 3;
-  }
-
-  .runtimes [data-chip-group='specialized'] {
-    --chip-rows: 2;
-  }
-}
-
-@container (max-width: 15rem) {
-  .runtimes [data-chip-group='general'] {
-    --chip-rows: 4;
-  }
-}
-
-/* The legend and a group's absence share one slot, and the strip sums its
- * groups: the one-line absence must not shorten the two-line legend's box.
- * Measured: the narrow group's legend wraps to two lines at every width the
- * strip stacks in, so two --lh-tight lines is its tallest form. */
+/* WHY no rail reserves rows: a chip set is a property of the machine and the
+ * workload, not of the column's width. A width-band reservation priced every
+ * phone visit at 80 px of blank paper in the common two-chip state (measured
+ * 2026-11-30: three rows reserved, one used). Each rail now hugs its chips; the
+ * strip may grow or shrink when a click changes the chip set, and the table
+ * under it — rebuilt by that same click — moves with it.
+ *
+ * The one box kept is the legend's: it is two lines at every width the strip
+ * stacks in, while the absence sentence is one, so the group would otherwise
+ * change height when the group empties. */
 .runtimes [data-chip-group='specialized'] .groupNote {
   min-block-size: calc(2 * var(--lh-tight));
 }
@@ -269,10 +224,10 @@
 }
 
 /* ---------------------------------------------------------------- state fade */
-/* WHY: every band that changes words on a lever move has its box reserved, so
- * the only motion left is the arrival of those words. 110ms of opacity marks
- * what changed without moving the page, and reduced motion paints the state
- * immediately. Only opacity is animated: no band is resized. */
+/* WHY: the bands animate only their words, and the strip's rail is the one box
+ * that may change height between states, so a lever move can resize it. 110ms of
+ * opacity marks what changed without animating the resize itself, and reduced
+ * motion paints the state immediately. Only opacity is animated. */
 @keyframes stateEnter {
   from {
     opacity: 0;

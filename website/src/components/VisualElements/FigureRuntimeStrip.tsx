@@ -42,15 +42,17 @@ type RuntimeStripProps = {
  * no row is a disabled button explaining an absence. The pressed runtime stays
  * even at zero, so the verdict always names the runtime it was priced on.
  *
- * WHY both groups are always drawn with their rails reserved: membership follows
- * the workload, so a strip sized by its chips would move the table on every
- * lever move. Each rail keeps the room its most crowded state needs; a group
- * with nothing to list states its absence in its note's slot.
+ * WHY each group hugs its chips instead of reserving the rows its most crowded
+ * state needs: the chip set follows the machine and the workload, so a reserved
+ * box is blank paper in the state most readers see (measured 2026-11-30: three
+ * rows held for one row of chips on a phone). The strip therefore may resize on
+ * a lever move; the table beneath it is rebuilt by that same move, and the box
+ * that was pressed never moves. An empty group keeps its label and its absence
+ * sentence, and draws no rail.
  *
  * Motion spec: a chip entering the strip fades in over --duration-fast (110ms,
- * opacity only, --ease-enter). Nothing moves and nothing is announced: the
- * reservation already holds the box, so the fade only marks which words are new.
- * Reduced motion paints the state immediately.
+ * opacity only, --ease-enter). Nothing is announced: the fade marks which words
+ * are new. Reduced motion paints the state immediately.
  */
 export function FigureRuntimeStrip({
   selectedId,
@@ -70,7 +72,7 @@ export function FigureRuntimeStrip({
   const specialized = group('specialized');
   // An empty group swaps its legend for the absence: the legend defines a chip
   // suffix that this state cannot draw, and a second line would restate the
-  // label. The reserved rail below stays unlabelled room for the group's chips.
+  // label.
   const specializedEmpty = specialized.length === 0;
 
   return (

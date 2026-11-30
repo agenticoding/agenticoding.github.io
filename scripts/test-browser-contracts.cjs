@@ -3034,8 +3034,8 @@ async function inspectFitPlatformsViewport(viewport) {
       ["AMD", "MI355X"],
       ["Apple Silicon", "M4 Max 128 GB"],
     ];
-    // The calm strip the reservation is measured against: the default machine's
-    // layout and the chips it draws.
+    // The calm layout the reserved bands are measured against: the default
+    // machine's boxes and the chips it draws.
     let calm = null;
     for (const [family, device] of families) {
       await clickFitChip(page, "Hardware", family);
@@ -3060,12 +3060,13 @@ async function inspectFitPlatformsViewport(viewport) {
       assertBandsHold(`${family} ${viewport.width}`, layout);
       // Every machine draws the same bands, whatever hardware it names: the
       // machine's sentence and its budget wrap inside reserved rows, so a target
-      // can change words but never the instrument's boxes. Only sizes are claimed
-      // here; the seam under the reserved row is claimed by `figureSeam`, which
-      // sweeps the families of both figures.
+      // can change words but never those boxes. The strip is excluded: it hugs
+      // its chips, so a family that documents more of them draws a taller strip
+      // (railHug states what a rail may hold). The seam under the reserved row is
+      // claimed by `figureSeam`, which sweeps the families of both figures.
       if (!calm) calm = { layout };
       else {
-        for (const band of ["setup", "budget", "workload", "strip"]) {
+        for (const band of ["setup", "budget", "workload"]) {
           if (layout[band].height !== calm.layout[band].height)
             fail(
               `${family} ${viewport.width} resizes ${band}: ${calm.layout[band].height}px → ${layout[band].height}px`,
@@ -3131,9 +3132,8 @@ async function inspectFitPlatformsViewport(viewport) {
       await clickFitChip(page, "Runtime", "Any runtime");
     }
     // The busiest strip the guide can draw: the largest DGX Spark lists five
-    // runtimes, two of them specialized. Space is reserved for that, so the
-    // crowded state must keep the same box on the same machine rather than push
-    // the answer down.
+    // runtimes, two of them specialized. The strip hugs its chips, so the extra
+    // row grows it and carries the answer down: nothing above it may move.
     await clickFitChip(page, "Hardware", "DGX Spark");
     await page.waitForFunction(() =>
       document
@@ -3181,14 +3181,10 @@ async function inspectFitPlatformsViewport(viewport) {
       fail(
         `${viewport.width} the busiest DGX Spark lists ${chips.general} runtimes`,
       );
-    // One machine, two memberships: nothing but the strip's own words may differ.
-    for (const band of ["strip", "table"])
-      for (const side of ["top", "height"])
-        if (side === "height" && band === "table") continue;
-        else if (quiet[band][side] !== busy[band][side])
-          fail(
-            `${viewport.width} the busy strip moved ${band}.${side}: ${quiet[band][side]} → ${busy[band][side]}`,
-          );
+    // One machine, two memberships: the words change, the strip's width and chip
+    // rail do not, and the bands above it stay put (`assertBandsStill` excludes
+    // the strip's height and the table's top edge, which follow the chip set).
+    assertBandsStill(`${viewport.width} the busy strip`, quiet, busy);
   });
 }
 
@@ -3363,18 +3359,18 @@ async function fitRuntimeState(page) {
       notes: [...section.querySelectorAll("p")]
         .filter((node) => !String(node.className).includes("chipLabel"))
         .map((node) => text(node)),
-      // The empty group's own words: its note slot states the absence its
-      // reserved rail cannot.
+      // The empty group's own words: its note slot states the absence its rail
+      // slot cannot.
       empty: text(section.querySelector("[data-chip-empty]")),
     };
   }, CHIP_STATE);
 }
 
-/** Both groups keep their reserved rails, so an empty one states its absence
- * in the note slot above the rail. */
+/** A group with no members keeps its label and states its absence in the note
+ * slot above where its chips would be. */
 function assertEmptyGroupState(name, runtimes) {
   if (!runtimes.groups.includes("Specialized runtimes"))
-    fail(`${name} drops the specialized group's reserved rows`);
+    fail(`${name} drops the specialized group`);
   if (runtimes.specialized.length === 0 && !runtimes.empty)
     fail(`${name} leaves its empty specialized group unstated`);
   if (runtimes.specialized.length > 0 && runtimes.empty)
@@ -3413,8 +3409,8 @@ async function fitLayout(page) {
       setup: read('[data-fit] [class*="setup"]'),
       budget: read('[data-fit] section[class*="budget"]'),
       workload: read('[data-fit] div[class*="workload"]'),
-      // The strip's membership follows the workload, so its box is reserved: it
-      // must measure the same in the crowded and the empty state.
+      // The strip hugs its chips: it is read for width and overflow, and its
+      // height is whatever its chip set needs.
       strip: read("[data-fit-strip]"),
       table: read("[data-fit-table]"),
     };
@@ -3445,15 +3441,18 @@ function assertBandsHold(name, layout) {
     );
 }
 
-/** Nothing may move. The bands above the runtime strip keep their boxes, and the
- * strip's own space is reserved for its most crowded state, so the table stays
- * where it is in the lean one too. The table's own height is its row count;
- * widths never move. */
+/** Nothing above the strip may move. The bands above it keep their boxes; the
+ * strip hugs its chips, so it may grow or shrink with the chip set, and the
+ * table below it follows. The table's own height is its row count; widths never
+ * move. */
 function assertBandsStill(name, before, after) {
   assertBandsHold(name, after);
   for (const band of Object.keys(before))
     for (const side of ["top", "height", "width"])
-      if (side === "height" && band === "table") continue;
+      // Content, not reservation: the strip's height is its chip set, and the
+      // table's top edge and height follow it.
+      if (band === "strip" && side === "height") continue;
+      else if (band === "table" && side !== "width") continue;
       else if (before[band][side] !== after[band][side])
         fail(
           `${name} moved ${band}.${side}: ${before[band][side]} → ${after[band][side]}`,
@@ -4505,6 +4504,16 @@ function assertFigureMeasure(name, { rail, master, answer, table }) {
     fail(`${name} floats its rail (${rail.position})`);
   if (rail.bottom > table.top + 1)
     fail(`${name} draws the answer beside the rail`);
+  // The answer follows both columns: a table that starts inside either one covers
+  // the control the reader just pressed. The strip inside the master may change
+  // height between states, so the seam is read against content, not a reservation.
+  const columnsBottom = Math.max(rail.bottom, master.bottom);
+  if (answer.top < columnsBottom - 1)
+    fail(
+      `${name} starts its answer ${Math.round(
+        columnsBottom - answer.top,
+      )}px above the controls it follows`,
+    );
   if (answer.width < master.width - 1)
     fail(
       `${name} narrows the answer to the ${Math.round(
@@ -4713,13 +4722,7 @@ async function clickRailFamily(page, attr, family) {
 async function seamMetrics(page, attr) {
   return page.evaluate((prefix) => {
     const root = document.querySelector(`[data-figure-root][${prefix}]`);
-    const box = (selector) =>
-      root.querySelector(selector).getBoundingClientRect();
     return {
-      // Measured from the row's top, not the page's: the figure above may answer
-      // a different question and move; this figure's own seam may not.
-      belowRow:
-        box("[data-figure-answer]").top - box("[data-figure-master]").top,
       axis:
         root
           .querySelector("[data-decision-memory-axis]")
@@ -4729,14 +4732,10 @@ async function seamMetrics(page, attr) {
 }
 
 /**
- * The seam, swept over every family: the answer band starts where the reserved
- * first row ends, never where the tallest column ends. Chips wrap by family, so
- * the rail runs 328-496px against controls of 429-505px; without the
- * reservation a chip click would carry the table down the page.
- *
- * The same sweep states the read-out's own reservation: the memory axis keeps
+ * The read-out's own reservation, swept over every family: the memory axis keeps
  * two lines of facts, so a target's wording never resizes the card that prices
- * it.
+ * it. The runtime strip is not swept here: it hugs its chips by design and may
+ * change height with the chip set (see railHug).
  */
 async function figureSeam(page, attr) {
   const families = await railFamilies(page, attr);
@@ -4748,13 +4747,6 @@ async function figureSeam(page, attr) {
     rows.push({ family, ...(await seamMetrics(page, attr)) });
   }
   const spread = (values) => Math.max(...values) - Math.min(...values);
-  const seams = rows.map((row) => row.belowRow);
-  if (spread(seams) > 1)
-    fail(
-      `${attr} moves its answer ${spread(seams)}px across families (${rows
-        .map((row) => `${row.family} ${Math.round(row.belowRow)}`)
-        .join(", ")})`,
-    );
   const axes = rows.map((row) => row.axis).filter((height) => height !== null);
   if (axes.length && spread(axes) > 1)
     fail(
@@ -4779,14 +4771,12 @@ async function anchorMetrics(page, attr, other) {
       const sibling = document.querySelector(
         `[data-figure-root][${siblingPrefix}]`,
       );
-      const strip = root.querySelector(`[${prefix}-strip]`);
       const box = (node) => node.getBoundingClientRect();
       return {
         // Document top, not viewport top: the figure under test may sit below
         // the sibling, so a scroll would hide the movement this reads.
         top: Math.round(box(root).top + window.scrollY),
         siblingHeight: Math.round(box(sibling).height),
-        strip: strip ? Math.round(box(strip).height) : null,
       };
     },
     [attr, other],
@@ -4803,8 +4793,8 @@ async function anchorMetrics(page, attr, other) {
  * figure keeps its own store now; this sweep is what proves it.
  *
  * Run at two widths: 1400 is where the layout gives the master its widest
- * column, and where the strip's reserved rows are the only thing keeping its box
- * the same size on every machine.
+ * column. The runtime strip is not measured here: it hugs its chips, so it may
+ * change height across families (railHug states what a rail may not do).
  */
 async function figureAnchor(page, attr) {
   const other = attr === "data-fit" ? "data-decision" : "data-fit";
@@ -4827,13 +4817,66 @@ async function figureAnchor(page, attr) {
   const siblings = rows.map((row) => row.siblingHeight);
   if (spread(siblings) > 1)
     fail(`${attr} resizes the ${other} figure by ${spread(siblings)}px`);
-  const strips = rows
-    .map((row) => row.strip)
-    .filter((height) => height !== null);
-  if (strips.length && spread(strips) > 1)
-    fail(
-      `${attr} resizes its runtime strip by ${spread(strips)}px across families`,
+}
+
+/**
+ * What a chip rail may not do: hold a row no chip fills, or be drawn for a group
+ * that lists nothing. Both were real: the rail reserved its rows from the
+ * column's width, so a phone held three rows for one row of chips and an empty
+ * group paid 72px for a rail with no members (measured 2026-11-30).
+ *
+ * Swept over every family at both widths: chip sets are what wrap, so a rail
+ * that sizes itself by anything but its chips only shows here.
+ */
+async function railHug(page, attr) {
+  const groups = await page.evaluate((prefix) => {
+    const root = document.querySelector(`[data-figure-root][${prefix}]`);
+    const strip = root.querySelector(`[${prefix}-strip]`);
+    const box = (node) => node.getBoundingClientRect();
+    return [...strip.querySelectorAll("[data-chip-group]")].map((group) => {
+      const rail = group.querySelector('[class*="chipRail"]');
+      const chips = [...(rail?.querySelectorAll("button") ?? [])].map(box);
+      const content = chips.length
+        ? Math.max(...chips.map((chip) => chip.bottom)) -
+          Math.min(...chips.map((chip) => chip.top))
+        : 0;
+      return {
+        group: group.dataset.chipGroup,
+        chips: chips.length,
+        rail: rail ? box(rail).height : null,
+        idle: rail ? Math.round(box(rail).height - content) : 0,
+      };
+    });
+  }, attr);
+  for (const group of groups) {
+    if (group.chips === 0 && group.rail !== null)
+      fail(`${attr} draws a rail for the empty ${group.group} group`);
+    if (group.chips > 0 && group.idle > 1)
+      fail(
+        `${attr} ${group.group} rail holds ${group.idle}px of rows its ${group.chips} chips do not fill`,
+      );
+  }
+}
+
+async function inspectFigureRailHug() {
+  for (const viewport of [DESKTOP_VIEWPORT, DOCK_VIEWPORT]) {
+    await withPage(
+      `figure-rail-hug-${viewport.width}`,
+      viewport,
+      async (page) => {
+        await openFit(page);
+        for (const attr of ["data-fit", "data-decision"]) {
+          const families = await railFamilies(page, attr);
+          if (families.length < 2)
+            fail(`${attr} offers ${families.length} hardware families`);
+          for (const family of families) {
+            await clickRailFamily(page, attr, family);
+            await railHug(page, attr);
+          }
+        }
+      },
     );
+  }
 }
 
 async function inspectFigureAnchor() {
@@ -5533,6 +5576,7 @@ async function main() {
   await withRetry(() => inspectFitLayout(), "inspectFitLayout");
   await withRetry(() => inspectFigureSeam(), "inspectFigureSeam");
   await withRetry(() => inspectFigureAnchor(), "inspectFigureAnchor");
+  await withRetry(() => inspectFigureRailHug(), "inspectFigureRailHug");
   await withRetry(() => inspectDecisionModel(), "inspectDecisionModel");
   await withRetry(() => inspectDecisionRuntimes(), "inspectDecisionRuntimes");
   const responsiveContainers = await inspectResponsiveRoutes(routes);
