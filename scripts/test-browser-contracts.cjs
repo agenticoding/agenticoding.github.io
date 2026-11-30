@@ -4465,7 +4465,11 @@ async function fitLayoutGeometry(page) {
         width: box.width,
       };
     };
-    const figure = document.querySelector("figure[data-audio-figure]");
+    // The page carries other figures above the calculator, so anchor on the
+    // calculator's own root — the hook the neighbouring contracts use.
+    const figure = document
+      .querySelector("[data-figure-root][data-fit]")
+      ?.closest("figure[data-audio-figure]");
     const rail = figure?.querySelector("[data-figure-rail]");
     const master = figure?.querySelector("[data-figure-master]");
     const answer = figure?.querySelector("[data-figure-answer]");

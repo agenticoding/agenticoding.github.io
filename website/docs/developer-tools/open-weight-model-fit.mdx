@@ -3,6 +3,7 @@ title: Self-Hosted Inference Calculator
 ---
 
 import DiagramFrame from '@site/src/components/VisualElements/DiagramFrame';
+import InferenceStackDiagram from '@site/src/components/VisualElements/InferenceStackDiagram';
 import OpenWeightFitExplorer from '@site/src/components/VisualElements/OpenWeightFitExplorer';
 import DecisionModelExplorer from '@site/src/components/VisualElements/DecisionModelExplorer';
 import {
@@ -12,9 +13,46 @@ import {
 import { ASSUME_CACHE_KIB_PER_TOKEN } from '@site/src/components/VisualElements/classifierRequirement';
 import { ASSUME_WORKING_SET_KIB_PER_TOKEN } from '@site/src/components/VisualElements/retrievalRequirement';
 
-Self-hosting inference is an economic decision: you commit hardware, storage, and engineering time; in return you control the model, the runtime, and the marginal cost per request. This page is a calculator for that trade — it shows what a setup must include, which models fit it at the workload you define, and the evidence behind each figure. Four model families appear because they answer different questions: a chat model, a classifier, an embedder, and a reranker each price their workload in their own terms, and each section states those terms before it prices them. Results are screening estimates, not performance guarantees; the notes below define what each figure does and does not promise.
+Owning the weights is not owning the service. The file gives you a version nobody can deprecate; the rest of what you gain — a boundary you drew, capacity you can size, answers that keep coming when a provider changes its terms — comes from the stack you run around it, not from the model.
 
-Set your hardware and workload below to see what fits, then open any model for its runtimes, files, and arithmetic. The first figure prices a chat model against the conversations you expect; the sections under it price one model family each.
+The figures come next, and they answer one question: what fits. The same weights need different memory depending on the workload you point them at — a long conversation, a stream of classifications, a batch of documents, a pool of candidates — so each section sets the workload first and reads the requirement second. Every result is a screening estimate, not a performance guarantee, and the notes under the calculator say what it can and cannot promise.
+
+## The software that runs it
+
+Hardware is half the answer. The other half is the software above the weights — one machine first, then the deployment a team runs for everyone else.
+
+### Start with one machine
+
+<DiagramFrame
+  kicker="Personal self-hosting"
+  title="One process, one boundary"
+  size="wide"
+  narration="A personal stack is one machine. The runtime loads a quantized GGUF model and serves an OpenAI-compatible API on 127.0.0.1, where only the machine itself can reach it: nothing off-host can open that port. There is no gateway and no load balancer, because there is one place to send a request; the engine's own key guards against accidents, not people. Only when the machine must answer from outside does a TLS front or a network overlay earn its place, and then buffering stays off or token-by-token output arrives as one late block."
+  caption="One process serves every request. No gateway, no load balancer, no public port."
+>
+  <InferenceStackDiagram variant="personal" />
+</DiagramFrame>
+
+One machine keeps everything in one place. The model file, the runtime that loads it, and the clients that call it share the same operating system, the same memory, and the same hardware. Nothing crosses a network, so there is nothing to route and no second copy of anything to keep in sync. One process answers every caller, and the engine batches what arrives. That is the whole design at this size, and it holds only while the callers are the people at the keyboard. More than a handful of them, or latency that sags as they arrive, is a concurrency limit that a bigger GPU does not remove.
+
+### The standard in-house deployment
+
+Shared by a team, one machine stops being enough: many callers, none of them local, and no tolerance for a stopped service. The GPU pool is sized ahead of demand, because allocations run weeks to months ahead, and the pieces in front of it — gateway, load balancing, auth — are standard. What changes is the inference problem: the engine schedules many sequences at once, and every request now has state of its own.
+
+<DiagramFrame
+  kicker="In-house self-hosting"
+  title="Gateway, one service, a pool"
+  size="full"
+  narration="In-house, applications never call a serving port. They call a gateway that owns authentication, virtual keys, per-client rate limits, routing, and the audit record. Behind it, one service chooses a replica per request, each replica pinned to a single GPU in an accelerator pool, so capacity per replica is a known quantity. Chat turns go to the replica that already holds their prefix cache — conversation A and conversation B each keep their own lane, and the third replica is still empty; stateless calls have no cache to place, so they spread evenly. Routing and cache movement are separate choices: the router picks the replica, and the cache either stays in that replica's memory, moves to a peer replica's memory, or loads from a shared tier. The pool under the namespace is the machine boundary: every replica is one GPU in it."
+>
+  <InferenceStackDiagram variant="corporate" />
+</DiagramFrame>
+
+An inference request is not a web request: it cannot land anywhere. A classifier, an embedder, or a reranker is stateless — every call carries everything it needs — so any replica answers and load spreads evenly. A conversation is different: it is a [KV cache](../agent-context-state.mdx) — every token that thread has read, kept in the memory of the GPU that served it. Send the next turn elsewhere and the engine prefills the whole history again. That is why the number that sizes your hardware is not the model size. Weights are fixed; the KV cache is not, and context length, concurrency, and batch size push it until it dwarfs the weights by orders of magnitude. Keeping state in place leaves a slow replica slow; moving it spends a hop over NVLink, RDMA, or a shared tier, and first-token latency with it. No default fits every traffic shape: start with one tuned engine and a routing policy that matches the model, and let traffic decide the rest. The figures below show what a machine can hold.
+
+### The same layers, two sizes
+
+Set the hardware and the workload you expect; the calculator returns the open-weight models that fit.
 
 <DiagramFrame
   kicker="Self-hosted inference"
@@ -31,13 +69,11 @@ Set your hardware and workload below to see what fits, then open any model for i
   <OpenWeightFitExplorer />
 </DiagramFrame>
 
-## Read the result
+**Memory.** The number on the box is not usable capacity. GB and GiB differ, and the OS, runtime, workspaces, and reserved cache pools consume memory. Consumer GPUs have dedicated VRAM; Apple Silicon and DGX Spark share system memory; server accelerators offer larger pools and multi-device interconnects. You can also pool several units into one tier — the calculator's multi-device layouts do exactly this — but every device still has to hold its assigned weights, cache, and buffers, so aggregate capacity alone is not enough. Capacity and bandwidth both matter: a machine can hold a model yet serve it slowly.
 
-A fit is a screening estimate, not a launch or performance guarantee. It answers one question: can this model run on your hardware at your workload? The answer comes from the specifics you set — the hardware tier and how its memory behaves, the runtime and what it can exploit on that silicon, and the workload you push through it.
+**Drafter.** Some models ship a drafter: MTP layers or a separate, smaller model that proposes tokens for the main model to check. Its weights stay resident whether or not it is used, so it is a fixed block of extra memory rather than state that grows with load — and on a machine with little room left, that block decides what fits. Its payoff is latency for someone waiting on tokens, so for batch and non-interactive work, skipping it is often the better trade: spend the memory on cache and concurrency instead. One 64K conversation costs a 65B model about 4 GiB of cache, which makes a 7.5 GiB drafter worth two conversations of room, or a tenth of one at 1M.
 
-**Memory.** The number on the box is not usable capacity. GB and GiB differ, and the OS, runtime, workspaces, and reserved cache pools consume memory. Consumer GPUs have dedicated VRAM; Apple Silicon and DGX Spark share system memory; server accelerators offer larger pools and multi-device interconnects. You can also pool several units into one tier — the calculator's multi-device layouts do exactly this — but every device still has to hold its assigned weights, cache, and buffers, so aggregate capacity alone is not enough. Some models use MTP layers or a separate drafter. The drafter toggle adjusts the memory estimate for the catalog's priced path when the resident size is known. It does not reprice alternate runtime layouts or assume that a file's size equals the memory the runtime can free. In workload terms: one 64K conversation costs a 65B model about 4 GiB of cache, so a 7.5 GiB drafter is about two conversations' worth of room at 64K, and a tenth of one at 1M. Capacity and bandwidth both matter: a machine can hold a model yet serve it slowly.
-
-**Context and concurrency.** These are the workload inputs you set in the calculator: context length and the number of conversations in flight. Weights load once, but each conversation adds request state — the key-value cache — that grows with retained context, so the calculator scales the cache to the two values you choose. How much that cache actually costs depends on the model and runtime — cache dtype, sliding windows, reserved pools — which is why the estimate is a screening figure, not an exact allocation. For how models use their context and how to shape it, see [Context and Memory](../agent-context-state.mdx). A fit does not predict speed: batching raises aggregate throughput while cutting per-user speed, so measure time-to-first-token and output tokens per second at your actual prompt lengths and peak concurrency, cold and warm.
+**Context and concurrency.** These are the workload inputs you set in the calculator: context length and the number of conversations in flight. Weights load once, but each conversation adds request state that grows with retained context, so the calculator scales the cache to the two values you choose. How much that cache actually costs depends on the model and runtime — cache dtype, sliding windows, reserved pools — which is why the estimate is a screening figure, not an exact allocation. For how models use their context and how to shape it, see [Context and Memory](../agent-context-state.mdx). A fit does not predict speed: batching raises aggregate throughput while cutting per-user speed, so measure time-to-first-token and output tokens per second at your actual prompt lengths and peak concurrency, cold and warm.
 
 **Runtime and storage.** A runtime is not neutral: specialized runtimes exploit a given chip's capabilities — tensor-core paths, low-precision math, fused attention, or expert streaming — and can change both what fits and how fast it runs. Support in source does not guarantee support in the installed build, so pin versions and test the exact deployment. Some mixture-of-experts runtimes stream routed experts from SSD instead of holding every weight in memory: that cuts resident memory but demands fast storage and can trade decode speed. Verify the license and serving terms before you commit.
 
