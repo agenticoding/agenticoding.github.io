@@ -1,7 +1,7 @@
 import React from 'react';
 import { EmojiImage } from './ActorNodes';
 import { EMOJI, type EmojiAsset } from './emojiAssets';
-import { CodeSystemIcon } from './CodeSystemIcon';
+import { SystemIcon } from './SystemIcon';
 import {
   type ModelCallFrameBounds,
   type ModelCallFrameTabAlign,
@@ -98,7 +98,8 @@ export function ModelCallFrame({
       />
       {/* Icon offset uses the sanctioned dense half-step (DIAGRAM_HALF). */}
       {tabSystemIcon === 'code' ? (
-        <CodeSystemIcon
+        <SystemIcon
+          glyph="code"
           x={tab.x + TAB_PADDING_X}
           y={tab.y + DIAGRAM_GRID / 2}
           size={TAB_ICON_SIZE}
