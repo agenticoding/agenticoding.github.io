@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './SequenceDiagram.module.css';
 import { useStaticAnimationPhase } from '../../hooks/useStaticAnimationPhase';
 import { useMounted } from '../../hooks/useMounted';
@@ -15,7 +14,8 @@ import {
   getSequenceMessageGhostReached,
   getSequenceRowReached,
 } from './sequenceDiagramReveal';
-import { type EmojiAsset, emojiSrc } from './emojiAssets';
+import { type EmojiAsset } from './emojiAssets';
+import InlineEmojiImage from './InlineEmojiImage';
 
 // Fixed layout constants (all in SVG user units ≈ CSS px after ResizeObserver)
 const HEADER_H = 96; // height of sticky HTML header zone (CSS px) — 80 content + 16 bottom pad (--space-2)
@@ -71,7 +71,6 @@ interface Props {
 }
 
 export default function SequenceDiagram({ columns, rows, ariaLabel }: Props) {
-  const emojiBase = useBaseUrl('/img/emoji');
   const phase = useStaticAnimationPhase();
   const mounted = useMounted();
 
@@ -152,12 +151,10 @@ export default function SequenceDiagram({ columns, rows, ariaLabel }: Props) {
               className={styles.columnItem}
               style={{ left: cx, transform: 'translateX(-50%)' }}
             >
-              <img
-                src={emojiSrc(emojiBase, col.emoji)}
-                alt=""
+              <InlineEmojiImage
+                asset={col.emoji}
+                size={EMOJI_SIZE}
                 className={styles.columnEmoji}
-                width={EMOJI_SIZE}
-                height={EMOJI_SIZE}
               />
               <span
                 className={styles.columnLabel}

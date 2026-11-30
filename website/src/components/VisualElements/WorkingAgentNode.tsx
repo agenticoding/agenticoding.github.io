@@ -2,7 +2,6 @@ import React from 'react';
 
 import { AgentNode, type AgentNodeProps } from './ActorNodes';
 import { DIAGRAM_GRID, DIAGRAM_ICON_SIZE } from './diagramScale';
-import { OPENMOJI_VISUAL_SCALE } from './emojiAssets';
 import { GearNode, type GearSpin } from './GearNode';
 import styles from './WorkingAgentNode.module.css';
 
@@ -193,12 +192,6 @@ function gridOffset(slots: number, scale: number): number {
 }
 
 function partBounds({ x, y, size }: NodePart) {
-  const displaySize = size * OPENMOJI_VISUAL_SCALE;
-  const offset = (displaySize - size) / 2;
-  return {
-    left: x - offset,
-    right: x - offset + displaySize,
-    top: y - offset,
-    bottom: y - offset + displaySize,
-  };
+  // The nominal box bounds the ink (see `emojiInk`), so the box IS the part's extent.
+  return { left: x, right: x + size, top: y, bottom: y + size };
 }

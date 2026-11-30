@@ -76,7 +76,7 @@ import {
   CONCEPT_LABEL_ROOM,
 } from './conceptClusterGeometry.ts';
 import { ARRIVAL_BEAT, arrivalBeatKeyframes } from './diagramBeat.ts';
-import { EMOJI, emojiDisplaySize } from './emojiAssets.ts';
+import { EMOJI } from './emojiAssets.ts';
 
 // Mirrors trainLaneOffset (diagramGeometryCore): a train rides half a chip plus the
 // stroke plus a 4px gutter beside its path.
@@ -493,11 +493,10 @@ test('parked trains fit their lanes without clamping', () => {
 
 // A lane is inset by half an item plus a gutter, because an item's CENTRE rides
 // the lane (both at rest and mid-flight): anything less and an item hangs over the
-// tile border it just left. The widest item is an emoji's display box.
+// tile border it just left. The widest item is an emoji, whose ink fits its box.
 test('the lane inset keeps every item off the tiles it travels between', () => {
   assert.ok(
-    TRAIN_LANE_INSET >=
-      emojiDisplaySize(DIAGRAM_TOKEN_SIZE.flow) / 2 + BORDER_CLEARANCE,
+    TRAIN_LANE_INSET >= HALF_CHIP + BORDER_CLEARANCE,
     `lane inset is too shallow: ${TRAIN_LANE_INSET}`
   );
   const laneStart = DESKTOP.corpus.x + DESKTOP.corpus.width + TRAIN_LANE_INSET;

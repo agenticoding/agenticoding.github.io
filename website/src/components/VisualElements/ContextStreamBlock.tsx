@@ -1,10 +1,10 @@
 import React from 'react';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 import { Prism } from 'prism-react-renderer';
 import styles from './ContextStreamBlock.module.css';
-import { EMOJI, type EmojiAsset, emojiSrc } from './emojiAssets';
+import { EMOJI, type EmojiAsset } from './emojiAssets';
 import { DIAGRAM_ICON_SIZE } from './diagramScale';
 import type { Role, ContextEntry } from './contextStreamData';
+import InlineEmojiImage from './InlineEmojiImage';
 
 interface Props {
   entries: ContextEntry[];
@@ -147,7 +147,6 @@ export default function ContextStreamBlock({
   entries,
   ariaLabel = 'Context window stream',
 }: Props) {
-  const emojiBase = useBaseUrl('/img/emoji');
   return (
     <div className={styles.container} role="img" aria-label={ariaLabel}>
       {entries.map((entry, i) => {
@@ -159,13 +158,12 @@ export default function ContextStreamBlock({
             style={{ '--entry-accent': config.color } as React.CSSProperties}
           >
             <span className={styles.roleLabel} style={{ color: config.color }}>
-              <img
-                src={emojiSrc(emojiBase, config.emoji)}
-                alt=""
-                width={DIAGRAM_ICON_SIZE.tertiary}
-                height={DIAGRAM_ICON_SIZE.tertiary}
+              <InlineEmojiImage
+                asset={config.emoji}
+                size={DIAGRAM_ICON_SIZE.tertiary}
                 style={{
                   display: 'block',
+                  flexShrink: 0,
                   ...(config.nudgeY
                     ? { transform: `translateY(${config.nudgeY}px)` }
                     : {}),

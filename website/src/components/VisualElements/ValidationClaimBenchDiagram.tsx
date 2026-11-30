@@ -3,13 +3,8 @@ import React from 'react';
 import { EmojiImage } from './ActorNodes';
 import { DiagramTile, DiagramTileSurface } from './DiagramTile';
 import { TILE_LAYOUT, wrapSvgText } from './diagramTileLayout';
-import {
-  EMOJI,
-  OPENMOJI_VIEWBOX_SIZE,
-  centeredEmojiOffset,
-  emojiDisplaySize,
-  type EmojiAsset,
-} from './emojiAssets';
+import { EMOJI, type EmojiAsset } from './emojiAssets';
+import { emojiInkFit } from './emojiInk';
 import { EmojiArrowTrain, EmojiPathTrain } from './TokenArrowTrain';
 import { validationClaimBenchSchedule } from './ValidationClaimBenchSchedule';
 import { ResponsiveDiagram } from './ResponsiveDiagram';
@@ -250,7 +245,7 @@ function Condition({
     >
       <EmojiImage
         asset={icon}
-        x={opticalEmojiX(icon, x, CONDITION_ICON_SIZE)}
+        x={opticalEmojiX(x, CONDITION_ICON_SIZE)}
         y={y}
         size={CONDITION_ICON_SIZE}
       />
@@ -341,12 +336,9 @@ function EvidenceTrain({
   return arrow ? <EmojiArrowTrain {...props} /> : <EmojiPathTrain {...props} />;
 }
 
-function opticalEmojiX(asset: EmojiAsset, centerX: number, size: number) {
-  const bounds = asset.visualBounds ?? { x: 0, width: OPENMOJI_VIEWBOX_SIZE };
-  const scale = emojiDisplaySize(size) / OPENMOJI_VIEWBOX_SIZE;
-  const visualCenter =
-    -centeredEmojiOffset(size) + (bounds.x + bounds.width / 2) * scale;
-  return centerX - visualCenter;
+/** `EmojiImage` centres the ink in its box, so the box centre is the optical centre. */
+function opticalEmojiX(centerX: number, size: number) {
+  return centerX - size / 2;
 }
 
 function centeredIconY({ y, height }: Box, size: number) {
@@ -358,12 +350,11 @@ function conditionRailY(iconY: number) {
 }
 
 function conditionEdges(asset: EmojiAsset, centerX: number, size: number) {
-  const bounds = asset.visualBounds ?? { x: 0, width: OPENMOJI_VIEWBOX_SIZE };
-  const scale = emojiDisplaySize(size) / OPENMOJI_VIEWBOX_SIZE;
-  const iconX = opticalEmojiX(asset, centerX, size) - centeredEmojiOffset(size);
+  const ink = emojiInkFit(asset, size);
+  const iconX = opticalEmojiX(centerX, size);
   return {
-    left: iconX + bounds.x * scale - ICON_RAIL_GAP,
-    right: iconX + (bounds.x + bounds.width) * scale + ICON_RAIL_GAP,
+    left: iconX + (size - ink.width) / 2 - ICON_RAIL_GAP,
+    right: iconX + (size + ink.width) / 2 + ICON_RAIL_GAP,
   };
 }
 
@@ -449,7 +440,7 @@ function sceneLayout(density: Density) {
       claim: { x: 64, y: 126, width: 168, height: 72 },
       tolerance: { x: 80, y: 218 },
       bench: { x: 272, y: 70, width: 312, height: 184 },
-      outcome: { x: 616, y: 120, width: 136, height: 84 },
+      outcome: { x: 600, y: 120, width: 152, height: 84 },
     };
   return {
     operator: { x: 28 },

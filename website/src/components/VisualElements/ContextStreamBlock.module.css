@@ -48,11 +48,6 @@
   margin-bottom: var(--space-0h);
 }
 
-.roleLabel img {
-  display: block;
-  flex-shrink: 0;
-}
-
 .contentSystem,
 .contentUser,
 .contentAgent,

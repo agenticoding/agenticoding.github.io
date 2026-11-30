@@ -6,7 +6,8 @@ import { DiagramArrow, DiagramArrowMarkers } from './DiagramArrow';
 import { DiagramTile, type DiagramTileProps } from './DiagramTile';
 import { DIAGRAM_ICON_SIZE, DIAGRAM_STROKE } from './diagramScale';
 import { EmojiImage } from './ActorNodes';
-import { EMOJI, centeredEmojiOffset, emojiDisplaySize } from './emojiAssets';
+import { EMOJI } from './emojiAssets';
+import { emojiInkPoint } from './emojiInk';
 import { ResponsiveDiagram } from './ResponsiveDiagram';
 import { AnimatedPathTraveler } from './AnimatedTokenFlow';
 import { trainLaneOffset } from './diagramGeometry';
@@ -105,8 +106,8 @@ const SINGLE_TOKEN_STAGGER = { mode: 'fixedStep', stepMs: 0 } as const;
 // 1F447 (backhand index pointing down) touches the cell with the index fingertip at
 // (40.5, 64) of OpenMoji's 72 box, measured from the rendered asset. Anchoring that
 // point on the cell's centre is what makes the hand point at the exact cell clicked;
-// `EmojiImage` draws 1.12× from the box corner, so a plain centre anchor would miss.
-const CLICK_FINGER = { x: 40.5 / 72, y: 64 / 72 } as const;
+// `emojiInkPoint` maps it through the ink fit, so the box may be resized freely.
+const CLICK_FINGER = { x: 40.5, y: 64 } as const;
 // Sized so the whole hand clears the tile's top edge even on the mobile seat (whose
 // board sits only 16 above the tile border), with the fingertip still on the cell.
 const CLICK_HAND_SIZE = 24;
@@ -532,7 +533,6 @@ function archTileProps(
     detail,
     detailMaxLines: detail.length,
     iconSize: DIAGRAM_ICON_SIZE.secondary,
-    iconAnchor: 'drawn',
     showDivider: false,
   };
 }
@@ -549,23 +549,16 @@ function ClickHand({
   ply: number;
 }) {
   const cell = cellBox(board, turn.cell);
-  const display = emojiDisplaySize(CLICK_HAND_SIZE);
-  const offset = centeredEmojiOffset(CLICK_HAND_SIZE);
-  // Anchor the fingertip — not the emoji box — on the cell centre. `EmojiImage`
-  // recovers the drawn box from the point it is given, so the finger lands exactly.
-  const left = cell.x + cell.size / 2 - CLICK_FINGER.x * display;
-  const top = cell.y + cell.size / 2 - CLICK_FINGER.y * display;
+  // Anchor the fingertip — not the emoji box — on the cell centre.
+  const tip = emojiInkPoint(EMOJI.click, CLICK_HAND_SIZE, CLICK_FINGER);
+  const left = cell.x + cell.size / 2 - tip.x;
+  const top = cell.y + cell.size / 2 - tip.y;
   return (
     <g
       className={styles.clickHand}
       style={{ animationName: KF.clickHand(ply) }}
     >
-      <EmojiImage
-        asset={EMOJI.click}
-        x={left + offset}
-        y={top + offset}
-        size={CLICK_HAND_SIZE}
-      />
+      <EmojiImage asset={EMOJI.click} x={left} y={top} size={CLICK_HAND_SIZE} />
     </g>
   );
 }
