@@ -348,6 +348,7 @@ function Trains({
             tileToneVars(train.kind === 'block' ? 'violet' : 'neutral').accent
           }
           markerId={`${id}-train-${train.kind}-${train.delayMs}`}
+          drawRoute={train.drawRoute}
         />
       ))}
     </>

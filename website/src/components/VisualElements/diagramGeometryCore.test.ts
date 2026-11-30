@@ -1,6 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { trimPathEnd } from './diagramGeometryCore.ts';
+import {
+  arrowTipTrim,
+  markerAttrs,
+  trimPathEnd,
+} from './diagramGeometryCore.ts';
+import { DIAGRAM_MARKER } from './diagramScale.ts';
+
+// A head and its trim must be the same length in the SAME units. The trim cuts a path
+// in user units; a marker sized by stroke width grows whenever the canvas renders below
+// 1:1, so the tip lands past the box it points at.
+test('the arrowhead is as long as its trim, in user units, at any weight', () => {
+  for (const strokeWidth of [1, 1.5, 2]) {
+    const attrs = markerAttrs(0, strokeWidth);
+    assert.equal(attrs.markerUnits, 'userSpaceOnUse');
+    assert.equal(attrs.markerWidth, arrowTipTrim(strokeWidth));
+    assert.equal(attrs.markerHeight, arrowTipTrim(strokeWidth));
+    assert.equal(
+      attrs.viewBox,
+      `0 0 ${DIAGRAM_MARKER.size} ${DIAGRAM_MARKER.size}`
+    );
+  }
+});
 
 test('trimPathEnd preserves terminal tangents on straight paths', () => {
   assert.equal(trimPathEnd('M 176 192 H 208'), 'M 176 192 H 196');

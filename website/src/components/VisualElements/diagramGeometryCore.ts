@@ -15,23 +15,29 @@ export function trainLaneOffset(
   return laneOffsetPx ?? size / 2 + strokeWidth + 4;
 }
 
+/** Head geometry in USER units, so `arrowTipTrim` is true at any canvas scale.
+ *  WHY: these paths use `vectorEffect="non-scaling-stroke"`, which makes the used
+ *  stroke width 1/scale user units. A `strokeWidth`-unit marker therefore grows as
+ *  the canvas shrinks — 14.03u instead of 12u at the phone's 0.856 scale — while the
+ *  trim stays 12u, and the head lands inside the box it points at. */
 export function markerAttrs(
   refX: number = DIAGRAM_MARKER.refX,
-  markerUnits?: 'strokeWidth' | 'userSpaceOnUse'
+  strokeWidth: number = DIAGRAM_STROKE.connector
 ) {
+  const size = DIAGRAM_MARKER.size;
   return {
-    markerWidth: DIAGRAM_MARKER.size,
-    markerHeight: DIAGRAM_MARKER.size,
+    markerWidth: size * strokeWidth,
+    markerHeight: size * strokeWidth,
+    viewBox: `0 0 ${size} ${size}`,
     refX,
     refY: DIAGRAM_MARKER.refY,
     orient: 'auto' as const,
-    markerUnits,
+    markerUnits: 'userSpaceOnUse' as const,
   };
 }
 
-/** Rendered arrowhead length along the path: the marker scales with the stroke
- *  (`markerUnits` defaults to `strokeWidth`), so a thinner connector needs a
- *  shorter trim to keep the tip the same distance from its target. */
+/** Rendered arrowhead length along the path, in user units. It is a head for one
+ *  stroke weight: a thinner connector gets a shorter head and a shorter trim. */
 export function arrowTipTrim(strokeWidth: number) {
   return DIAGRAM_MARKER.size * strokeWidth;
 }

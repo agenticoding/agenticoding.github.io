@@ -501,19 +501,49 @@ test('no chip rides over a line it is not on', () => {
 });
 
 /** Every stroke a chip could ride over: the lanes every deployment draws on the shared
-    desktop canvas plus every train's route, since a route is ink the reader follows even
-    when no chip is on it. */
+    desktop canvas plus the route of every train that draws one (`drawRoute`), since a
+    drawn route is ink the reader follows even when no chip is on it. */
 function visibleLegs() {
   const drawn = CONFIGS.flatMap((key) =>
     corporateScene('desktop', configOf(key)).lanes.flatMap((lane) =>
       segments(lane.d)
     )
   );
-  const routes = CONFIGS.flatMap((key) => stackTrains(configOf(key))).flatMap(
-    (train) => segments(train.d)
-  );
+  const routes = CONFIGS.flatMap((key) => stackTrains(configOf(key)))
+    .filter((train) => train.drawRoute)
+    .flatMap((train) => segments(train.d));
   return [...drawn, ...routes];
 }
+
+// One route, one head. A train that rides a lane the scene already strokes must not
+// stroke it again: every personal hop carried two heads 2u apart (the lane trims 14u
+// for its inset, the train 12u), which read as a doubled head that poked into the tile
+// at 390. A train is the sole ink of its route only where no lane draws it.
+test('a route is inked once', () => {
+  for (const key of CONFIGS) {
+    for (const train of stackTrains(configOf(key))) {
+      const soleInk =
+        train.kind === 'block' && configOf(key).cache === 'transfer';
+      assert.equal(
+        train.drawRoute,
+        soleInk,
+        `${key}: ${train.kind} at ${train.delayMs}ms`
+      );
+    }
+  }
+});
+
+// The phone draws the same two hops as the desktop, so both densities must keep the
+// same rule: the scene owns the ink, the train owns the payload.
+test('a personal train never re-inks its lane', () => {
+  for (const density of ['desktop', 'mobile'] as const) {
+    const lanes = personalScene(density).lanes.map((lane) => lane.d);
+    for (const train of personalTrains(density)) {
+      assert.ok(lanes.includes(train.d), `${density}: train route is a lane`);
+      assert.equal(train.drawRoute, false, `${density}: ${train.kind} re-inks`);
+    }
+  }
+});
 
 /** The fan's bus leaves the trunk that feeds it, so its ink spans both sides of the
     trunk column: the request that lands on the middle replica has to cross it once, at

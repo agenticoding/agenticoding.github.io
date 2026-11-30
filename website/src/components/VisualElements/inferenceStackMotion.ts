@@ -36,12 +36,16 @@ type TrainBase = {
   /** The units the train carries: the same call everywhere it is derived from, a square
       train for a cache block. */
   tokens: TokenSequence;
+  /** Whether the train is the only ink for its route. Every lane the scene draws owns
+      its own head, so a train on that lane strokes nothing: one route, one head. */
+  drawRoute: boolean;
 };
 
 /** A request's chips ride `lane` — a request from a caller, or the router's own
     dispatch to a second worker, which carries the same call; a device drop carries the
-    same units down one band; a cache block has no lane because it IS one: its route is
-    the only ink that shows the move. */
+    same units down one band; a cache block has no lane because it IS one. Only the
+    transfer move draws its own line (see `drawRoute`); the tier block rides the store's
+    lane, which the scene already paints. */
 export type StackTrain =
   | (TrainBase & { kind: 'token'; lane: string })
   | (TrainBase & { kind: 'dispatch'; lane: string })
@@ -103,7 +107,7 @@ export const STACK_TRAIN_STAGGER = {
 } as const;
 
 /** A chip's berth from the line it rides beside: half a chip, half a lane HEAD (the
-    marker is `DIAGRAM_MARKER.size` stroke-widths wide, and this route passes one at
+    head is `arrowTipTrim(connector)` user units long, and this route passes one at
     every tile entry), and one 4px gutter. The kit's `trainLaneOffset` knows the chip
     and the stroke but not the head, so a single-hop train never notices; this
     composite route would pass 1px from every head at 16. */
@@ -329,6 +333,8 @@ function legTrain(leg: StackLeg): StackTrain {
     tokens: REQUEST_TOKENS,
     delayMs: leg.delayMs,
     travelMs: leg.travelMs,
+    // The route retraces the caller's lane, the gateway's and the fan's arm.
+    drawRoute: false,
   };
 }
 
@@ -350,17 +356,18 @@ function bindTrain(replica: number, delayMs: number): StackTrain {
     tokens: BIND_TOKENS,
     delayMs,
     travelMs: HOP_TRAVEL_MS,
+    // The replica's drop lane is the binding's ink.
+    drawRoute: false,
   };
 }
 
-/** Blocks ride ON their own line, so a cache move has no berth and no lane. */
-function blockTrain({
-  d,
-  delayMs,
-  travelMs,
-  tokens,
-}: NonNullable<StackStory['block']>): StackTrain {
-  return { kind: 'block', d, delayMs, travelMs, tokens };
+/** Blocks ride ON their own line, so a cache move has no berth and no lane. The move
+    draws its own ink unless the scene already draws its route (the tier's store lane). */
+function blockTrain(
+  { d, delayMs, travelMs, tokens }: NonNullable<StackStory['block']>,
+  drawRoute: boolean
+): StackTrain {
+  return { kind: 'block', d, delayMs, travelMs, tokens, drawRoute };
 }
 
 export function stackTrains(
@@ -376,7 +383,7 @@ export function stackTrains(
       legTrain(leg),
       bindTrain(replicaAt(leg.toX), leg.delayMs + leg.travelMs),
     ]),
-    ...(block ? [blockTrain(block)] : []),
+    ...(block ? [blockTrain(block, config.cache !== 'tier')] : []),
   ];
 }
 
@@ -406,6 +413,7 @@ export function personalTrains(density: StackDensity): readonly StackTrain[] {
       tokens: REQUEST_TOKENS,
       delayMs: 0,
       travelMs: PERSONAL_TRAIN_TIMING.requestMs,
+      drawRoute: false,
     },
     {
       kind: 'bind',
@@ -416,6 +424,7 @@ export function personalTrains(density: StackDensity): readonly StackTrain[] {
       tokens: REQUEST_TOKENS,
       delayMs: PERSONAL_TRAIN_TIMING.requestMs,
       travelMs: PERSONAL_TRAIN_TIMING.bindMs,
+      drawRoute: false,
     },
   ];
 }

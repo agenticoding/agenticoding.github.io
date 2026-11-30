@@ -127,11 +127,12 @@ export const STACK_STROKE = {
 } as const;
 
 /** Air a head keeps from the edge it lands on. Every lane here ends on a box's edge and
-    the box strokes its frame centred there, so the kit's own trim (which puts the tip ON
-    the edge) would paint the head over the frame's inner half — ~0.7 user units, read as
-    the arrow entering the tile. `surface` renders 1.5 CSS px at every viewport
-    (`vectorEffect`), i.e. 0.88 user units at the phone's 0.856 user→px scale; 2 clears
-    that half-frame and keeps a hairline of air at both densities. */
+    the box strokes its frame centred there, so a tip ON the edge paints over the frame's
+    inner half — read as the arrow entering the tile. The head is drawn in user units
+    (`markerAttrs`), so this inset also holds in user units: `surface` renders 1.5 CSS px
+    at every viewport (`vectorEffect`), 0.75 CSS px inside the edge, which is 0.88 user
+    units at the phone's 0.856 user→px scale; 2 keeps a hairline of air at both
+    densities. */
 export const STACK_TIP_INSET = 2;
 
 // Rich-tile anatomy, read from the same named steps the tile kit lays out with, so a

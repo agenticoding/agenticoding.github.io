@@ -8,15 +8,16 @@ export function ArrowMarker({
   id,
   fill,
   refX,
-  markerUnits,
+  strokeWidth,
 }: {
   id: string;
   fill: string;
   refX?: number;
-  markerUnits?: 'strokeWidth' | 'userSpaceOnUse';
+  /** The weight of the stroke this head ends; it sizes the head in user units. */
+  strokeWidth?: number;
 }) {
   return (
-    <marker id={id} {...markerAttrs(refX, markerUnits)}>
+    <marker id={id} {...markerAttrs(refX, strokeWidth)}>
       <polygon points={DIAGRAM_MARKER.points} fill={fill} />
     </marker>
   );
