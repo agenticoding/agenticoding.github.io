@@ -33,6 +33,7 @@ import {
 import { TokenArrowTrain } from './TokenArrowTrain';
 import type { TokenSequence } from './AnimatedTokenFlow';
 import {
+  IDENTITY_GAP,
   IDENTITY_MEASURE,
   actorAnchor,
   callerRail,
@@ -383,6 +384,7 @@ function railStyle(width: number): CSSProperties {
     '--fanout-actor-center': `${anchor}px`,
     '--fanout-actor-size': `${actorSize}px`,
     '--fanout-identity-measure': `${identityMeasure(width, actorSize)}px`,
+    '--fanout-identity-gap': `${IDENTITY_GAP}px`,
   } as CSSProperties;
 }
 

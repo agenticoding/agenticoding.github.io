@@ -736,6 +736,18 @@ Both tiers share `--icon-*` size tokens for rendered width/height. The viewBox i
 
 Do NOT create icons at arbitrary sizes. Instead, use `--icon-*` tokens.
 
+### Emoji Ink
+
+OpenMoji art does not fill its viewBox: the ink spans 40–73 of the 72 units, unevenly per asset. Size and position the **ink**, never the viewBox.
+
+- The nominal box is the `--icon-*` size. The ink is contained in it (longest side = box) and centred, so one box yields one optical size and the box is also the glyph's outer bound.
+- `emojiInkFit()` (`emojiInk.ts`) is the only implementation. Draw through `EmojiImage` (diagram) or `InlineEmojiImage` (HTML flow) — never a raw `<img>` or a bare `<image>`.
+- Anchoring to a feature inside the art (a fingertip, a gear axis) uses `emojiInkPoint()`.
+- `emojiInkData.ts` is generated (`npm run measure:emoji-ink`) and guarded (`npm run audit:emoji-ink`, `--built` to include rendered pages).
+- Do NOT add a per-asset size multiplier. Uneven ink margins are exactly the drift this rule removes.
+
+Hand-authored 128×128 art (the illustration tier, e.g. `BabysitEmoji`) is not an emoji asset and keeps its own canvas.
+
 ### UI Icon Construction
 
 | Property          | Value                                                                     |

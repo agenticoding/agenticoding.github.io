@@ -1,13 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-  EMOJI,
-  emojiBodyBox,
-  emojiInkBox,
-  type EmojiAsset,
-  type EmojiBox,
-} from './emojiAssets.ts';
+import { EMOJI, type EmojiAsset } from './emojiAssets.ts';
+import { emojiBodyBox, emojiInkBox, type EmojiRect } from './emojiInk.ts';
 import {
   workingAgentGeometry,
   type WorkingAgentPart,
@@ -17,15 +12,15 @@ import {
 // agent slot inside the four-jobs board.
 const ICON_SIZES = [24, 32, 48] as const;
 
-function inkOf(asset: EmojiAsset, part: WorkingAgentPart): EmojiBox {
+function inkOf(asset: EmojiAsset, part: WorkingAgentPart): EmojiRect {
   return emojiInkBox(asset, part.x, part.y, part.size);
 }
 
-function centreOf(box: EmojiBox) {
+function centreOf(box: EmojiRect) {
   return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 }
 
-function overlaps(a: EmojiBox, b: EmojiBox) {
+function overlaps(a: EmojiRect, b: EmojiRect) {
   return (
     a.left < b.left + b.width &&
     b.left < a.left + a.width &&
@@ -35,7 +30,7 @@ function overlaps(a: EmojiBox, b: EmojiBox) {
 }
 
 /** Distance from a box's centre to its outline along `angle`. */
-function outlineReach(box: EmojiBox, angle: number) {
+function outlineReach(box: EmojiRect, angle: number) {
   const cos = Math.abs(Math.cos(angle));
   const sin = Math.abs(Math.sin(angle));
   return Math.min(

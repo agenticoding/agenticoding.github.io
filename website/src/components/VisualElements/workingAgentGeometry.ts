@@ -1,11 +1,11 @@
 import { DIAGRAM_HALF, SPACE } from './diagramScale.ts';
+import { EMOJI } from './emojiAssets.ts';
 import {
-  EMOJI,
   emojiBodyBox,
   emojiBodyCenter,
   emojiInkBox,
   emojiInkRadius,
-} from './emojiAssets.ts';
+} from './emojiInk.ts';
 
 /** A nominal emoji box: (x, y) is its top-left, `size` its length. */
 export type WorkingAgentPart = { x: number; y: number; size: number };

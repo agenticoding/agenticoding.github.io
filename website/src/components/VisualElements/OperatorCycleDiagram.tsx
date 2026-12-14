@@ -2,7 +2,6 @@ import React from 'react';
 import { ResponsiveDiagram } from './ResponsiveDiagram';
 import styles from './OperatorCycleDiagram.module.css';
 import { OperatorNode } from './ActorNodes';
-import { emojiDisplaySize } from './emojiAssets';
 import { tileToneVars } from './diagramTileLayout';
 import {
   WORKFLOW_LAYOUT,
@@ -13,7 +12,7 @@ import {
 const OPERATOR_SIZE = 40;
 const MOBILE_OPERATOR_SIZE = 32;
 const OPERATOR_TILE_GAP = 16;
-const OPERATOR_VISUAL_RADIUS = emojiDisplaySize(OPERATOR_SIZE) / 2;
+const OPERATOR_VISUAL_RADIUS = OPERATOR_SIZE / 2;
 const TILES = WORKFLOW_LAYOUT.desktop.tiles;
 const TILES_BY_STEP = Object.fromEntries(
   TILES.map((tile) => [tile.id, tile])

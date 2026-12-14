@@ -31,7 +31,10 @@
     "lint:fix": "eslint . --ext .ts,.tsx --fix",
     "format": "prettier --write \"**/*.{ts,tsx,md,json,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,md,json,css}\"",
-    "prepare": "cd .. && husky website/.husky"
+    "prepare": "cd .. && husky website/.husky",
+    "measure:emoji-ink": "node ../scripts/measure-openmoji-ink.mjs",
+    "audit:emoji-ink": "node ../scripts/audit-emoji-ink.js",
+    "audit:emoji-ink:built": "node ../scripts/audit-emoji-ink.js --built"
   },
   "dependencies": {
     "@docusaurus/core": "3.9.2",

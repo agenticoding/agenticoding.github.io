@@ -13,7 +13,7 @@ import {
   conceptBeatSpanMs,
 } from './conceptClusterGeometry.ts';
 import { DIAGRAM_TOKEN_SIZE } from './diagramScale.ts';
-import { EMOJI, emojiDisplaySize, type EmojiAsset } from './emojiAssets.ts';
+import { EMOJI, type EmojiAsset } from './emojiAssets.ts';
 import {
   tokenTrainBeginOffsetMs,
   type TokenTrainStagger,
@@ -77,13 +77,9 @@ export function flowPathV(x: number, fromY: number, toY: number): string {
 
 /** A train rides INSIDE the gap, never across a tile border: an item's centre
  * rides the lane, so the lane is inset at both ends by half the widest item a
- * lane carries plus a gutter. That item is an emoji — its rendered box is the
- * wider display box (`emojiDisplaySize`), not its nominal size. */
-export const TRAIN_LANE_INSET = Math.ceil(
-  Math.max(DIAGRAM_TOKEN_SIZE.flow, emojiDisplaySize(DIAGRAM_TOKEN_SIZE.flow)) /
-    2 +
-    4
-);
+ * lane carries plus a gutter. The widest item is an emoji, whose ink is contained
+ * in its nominal box (`emojiInk`), so the nominal size is also its outer bound. */
+export const TRAIN_LANE_INSET = Math.ceil(DIAGRAM_TOKEN_SIZE.flow / 2 + 4);
 
 /** The lane a train travels: the same connector, pulled clear of both tiles. */
 export function lanePath(from: Region, to: Region, y: number): string {

@@ -3,10 +3,10 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import {
   EMOJI,
   OPENMOJI_VIEWBOX_SIZE,
-  emojiDisplaySize,
   type EmojiAsset,
   emojiSrc,
 } from './emojiAssets';
+import { emojiInkFit, emojiInkTransform } from './emojiInk';
 
 export interface OperatorNodeProps {
   x: number;
@@ -30,9 +30,9 @@ export interface EmojiImageProps {
   x: number;
   y: number;
   size?: number;
-  /** Scales the drawn glyph inside its nominal `size` box without moving the box, so a
-      caller can match an asset's VISUAL weight to its neighbours while the reserved
-      icon column (and therefore the text column) stays put. 1 = as drawn. */
+  /** Lightens the ink inside the nominal `size` box without moving the box, so a
+      caller can match weight to its neighbours while the reserved icon column (and
+      therefore the text column) stays put. 1 = ink fills the box. */
   scale?: number;
   className?: string;
   style?: React.CSSProperties;
@@ -48,30 +48,27 @@ export function EmojiImage({
   style,
 }: EmojiImageProps) {
   const base = useBaseUrl('/img/emoji');
-  const displaySize = emojiDisplaySize(size) * scale;
-  // Centre the drawn box on the nominal box's centre, so `scale` shrinks the glyph in
-  // place. Emoji SVG boxes carry uneven transparent margins, so every caller positions
-  // against the nominal box, never the ink.
-  const centerX = x + size / 2;
-  const centerY = y + size / 2;
+  // The box is the nominal size; the ink inside it is contained and centred (see
+  // `emojiInk`), so equal boxes always read as equal glyphs.
+  const fit = emojiInkFit(asset, size, scale);
   return (
     <svg
-      x={centerX - displaySize / 2}
-      y={centerY - displaySize / 2}
-      width={displaySize}
-      height={displaySize}
+      x={x}
+      y={y}
+      width={size}
+      height={size}
       viewBox={`0 0 ${OPENMOJI_VIEWBOX_SIZE} ${OPENMOJI_VIEWBOX_SIZE}`}
-      preserveAspectRatio="xMidYMid meet"
       aria-label={asset.label}
       className={className}
       style={style}
     >
-      <image
-        href={emojiSrc(base, asset)}
-        width={OPENMOJI_VIEWBOX_SIZE}
-        height={OPENMOJI_VIEWBOX_SIZE}
-        preserveAspectRatio="xMidYMid meet"
-      />
+      <g transform={emojiInkTransform(fit)}>
+        <image
+          href={emojiSrc(base, asset)}
+          width={OPENMOJI_VIEWBOX_SIZE}
+          height={OPENMOJI_VIEWBOX_SIZE}
+        />
+      </g>
     </svg>
   );
 }
@@ -82,23 +79,19 @@ export function AgentNode({ x, y, size = 40 }: AgentNodeProps) {
 }
 
 // ── AuthorWaveNode ────────────────────────────────────────────────────────────
-// 🙋🏻‍♂️ Emoji-style waving figure — author greeting the reader. Used on the about page.
-// Site-specific inline figure; replace with OpenMoji-derived art in the inline slice.
-// Fills use flat colors (no gradients) per design system; hairHighlights omitted.
-// Draw order: shirt/body → head/face → arm assembly (hand in front of head).
-// LEFT hand waves (viewer perspective) — animations use negative rotations.
+// 🙋🏻‍♂️ The author greeting the reader, on the about page. A hero-sized OpenMoji
+// actor; animations act on the class the caller passes.
+const AUTHOR_SIZE = 104;
+
 export function AuthorWaveNode({ className }: { className?: string }) {
-  const base = useBaseUrl('/img/emoji');
-  const size = emojiDisplaySize(104);
   return (
-    <img
-      src={emojiSrc(base, EMOJI.wavingAuthor)}
-      width={size}
-      height={size}
-      role="img"
-      aria-label="Author waving hello"
-      className={className}
+    <EmojiImage
+      asset={EMOJI.wavingAuthor}
+      x={0}
+      y={0}
+      size={AUTHOR_SIZE}
       style={{ display: 'block' }}
+      className={className}
     />
   );
 }

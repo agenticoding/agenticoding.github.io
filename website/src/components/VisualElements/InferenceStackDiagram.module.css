@@ -1,0 +1,100 @@
+/* The canvas measure, stated once: the band below the canvas shares it. */
+.container {
+  --canvas-width: 864px;
+
+  container-type: inline-size;
+  display: block;
+  max-width: var(--canvas-width);
+  margin-inline: auto;
+  padding-block-start: var(--space-1);
+}
+
+/* The controls are the figure's FOOTER: chrome that closes the plate, so it carries the
+   frame's own ink on its top edge and nothing below it (it is the last element). WHY the
+   rule sits on the frame's ink and the tiles' does not: the drawing divides itself with
+   `--border-subtle`, so a subtle hairline 24px under the plate reads as one more tile row
+   (round 9 rejected exactly that); `--border-default` is the figure's frame class and says
+   "chrome starts here". Rhythm: 24 air above the rule, 16 under it, 16 at the foot — the
+   boundary belongs to the band below it, so it gets the larger gap. Same anatomy as the
+   calculator's `.rail` (border + `--space-2`). */
+.modeControls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin-block-start: var(--space-3);
+  padding-block: var(--space-2);
+  border-block-start: var(--stroke-fine) solid var(--border-default);
+}
+
+/* One row only where the sentence still gets a measure. The rails spend 444 and the gap
+   32, so 48rem hands the readout 322 or more — its whole 66ch where the container is
+   capped at 864. Below that the readout would be a 166px newspaper column at 1024, so it
+   keeps its own row instead (same footer, one story). WHY the readout's LAST line lands on
+   the chips' bottom edge: the band's top edge belongs to the group labels, and a sentence
+   that starts level with them reads as a third column heading (round 9's complaint). Hung
+   from the chips' baseline it reads as the value of the pressed chip. */
+@container (min-width: 48rem) {
+  .modeControls {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: var(--space-4);
+  }
+
+  .modeSentence {
+    flex: 1 1 20rem;
+  }
+}
+
+/* Two levers of one choice: 32 between them, 8 inside each (DESIGN_SYSTEM § Proximity
+   Grouping needs a 2× step; 32 vs 8 is 4×). One value on both viewports — the rails
+   wrap on a phone, so the same gap must hold as both a row and a column gap. */
+.modeRails {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.modeSentence {
+  min-width: 0;
+  margin: 0;
+  /* WHY the row and the column differ: beside the rails the sentence is the footer's
+     second column, hung off the same top rule; under them (narrow containers) it is the
+     footer's second story, tightly related to the chips it explains — hence the 8px
+     `--space-1` gap that only applies in the column direction. */
+  /* Figure annotation, not a caption: DESIGN_SYSTEM § Type Scale puts
+     `--text-sm` on "secondary, metadata", which is this band's whole job, and its
+     line is the paired `--lh-sm` (24px) — never a computed line-height. Colour is
+     `--text-body`, not the captions' `--text-muted`: this sentence is the payload
+     of the click (it must clear AA at 13px; muted measures 3.95:1). */
+  color: var(--text-body);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  max-width: 66ch;
+}
+
+.diagram {
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+  font-feature-settings: var(--font-mono-features);
+}
+
+/* Lane labels and region labels share one size — the type ramp's floor. They split
+   by voice: a flow is Krypton, a boundary name is Xenon (DESIGN_SYSTEM § Diagram
+   labels). No third, smaller step exists below --text-xs. */
+.laneLabel,
+.regionLabel {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.laneLabel {
+  font-family: var(--font-mono-keyword);
+}
+
+.regionLabel {
+  font-family: var(--font-mono-spec);
+}

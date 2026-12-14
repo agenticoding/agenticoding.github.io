@@ -308,7 +308,8 @@ function StoredOnceFraming({
           }
           y={
             tile.y +
-            DIAGRAM_GRID * 9 +
+            // A full-width note needs a row of air under the glyph above it.
+            DIAGRAM_GRID * (compact ? 9 : 10) +
             (compact ? index * DIAGRAM_GRID * 1.5 : 0)
           }
           fill="var(--text-muted)"

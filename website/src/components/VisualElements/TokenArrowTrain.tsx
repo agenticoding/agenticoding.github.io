@@ -58,7 +58,12 @@ type TrainFrameProps = Omit<
   | 'laneOrientation'
 >;
 
-export type TokenArrowTrainProps = TokenTrainPathProps & { markerId?: string };
+export type TokenArrowTrainProps = TokenTrainPathProps & {
+  markerId?: string;
+  /** `false` when the scene already draws this route: the train then carries cargo
+      only, so one route never grows two heads. */
+  drawRoute?: boolean;
+};
 export type EmojiArrowTrainProps = EmojiTrainPathProps & { markerId?: string };
 export type VectorArrowTrainProps = VectorTrainPathProps & {
   markerId?: string;
@@ -207,39 +212,76 @@ function VectorTraveler(props: VectorTrainPathProps) {
   );
 }
 
-function ArrowTrain({
+function TrainRoute({
   markerId,
   props,
   traveler,
 }: {
+  markerId: string;
+  props: TrainFrameProps;
+  traveler: ReactNode;
+}) {
+  const strokeWidth = props.strokeWidth ?? DIAGRAM_STROKE.connector;
+  return (
+    <>
+      <defs>
+        <ArrowMarker
+          id={markerId}
+          fill={props.stroke}
+          refX={0}
+          strokeWidth={strokeWidth}
+        />
+      </defs>
+      <TrainBody
+        {...props}
+        d={trimPathEnd(props.d, arrowTipTrim(strokeWidth))}
+        markerEnd={`url(#${markerId})`}
+        traveler={traveler}
+      />
+    </>
+  );
+}
+
+function ArrowTrain({
+  markerId,
+  props,
+  traveler,
+  drawRoute = true,
+}: {
   markerId?: string;
   props: TrainFrameProps;
   traveler: ReactNode;
+  drawRoute?: boolean;
 }) {
   const generatedId = svgId(useId());
   const arrowMarkerId = markerId ?? `token-arrow-${generatedId}`;
   return (
     <g className={props.className}>
-      <defs>
-        <ArrowMarker id={arrowMarkerId} fill={props.stroke} refX={0} />
-      </defs>
-      <TrainBody
-        {...props}
-        d={trimPathEnd(
-          props.d,
-          arrowTipTrim(props.strokeWidth ?? DIAGRAM_STROKE.connector)
-        )}
-        markerEnd={`url(#${arrowMarkerId})`}
-        traveler={traveler}
-      />
+      {drawRoute ? (
+        <TrainRoute
+          markerId={arrowMarkerId}
+          props={props}
+          traveler={traveler}
+        />
+      ) : (
+        <>
+          <TrainLabel {...props} />
+          {traveler}
+        </>
+      )}
     </g>
   );
 }
 
-export function TokenArrowTrain({ markerId, ...props }: TokenArrowTrainProps) {
+export function TokenArrowTrain({
+  markerId,
+  drawRoute,
+  ...props
+}: TokenArrowTrainProps) {
   return (
     <ArrowTrain
       markerId={markerId}
+      drawRoute={drawRoute}
       props={props}
       traveler={<TokenTraveler {...props} />}
     />

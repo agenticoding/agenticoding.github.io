@@ -189,9 +189,14 @@ export function actorAnchor(width: number, actorSize: number) {
   return Math.min(RAIL_ACTOR_DEPTH * width, ceiling);
 }
 
-/** Measure the rail can give the identity label on the actor's far side. */
+/** Air between the actor box and its identity label. The glyph's ink fills the box
+    (see `emojiInk`), so the label needs an explicit gap; taking it out of the rail
+    budget keeps the label ending exactly at the panel edge. */
+export const IDENTITY_GAP = 4;
+
+/** Measure the rail can give the identity label's TEXT on the actor's far side. */
 export function identityMeasure(width: number, actorSize: number) {
-  return actorAnchor(width, actorSize) - actorSize / 2;
+  return actorAnchor(width, actorSize) - actorSize / 2 - IDENTITY_GAP;
 }
 
 /** Only the fields the router reads — ContextSceneFrame satisfies this. */

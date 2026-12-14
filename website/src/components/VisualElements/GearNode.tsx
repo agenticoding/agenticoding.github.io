@@ -1,7 +1,8 @@
 import React from 'react';
 
 import { EmojiImage } from './ActorNodes';
-import { EMOJI, emojiInkCenter } from './emojiAssets';
+import { EMOJI } from './emojiAssets';
+import { emojiInkPoint } from './emojiInk';
 
 export type GearSpin = {
   activeMs: number;
@@ -20,7 +21,10 @@ export type GearNodeProps = {
   style?: React.CSSProperties;
 };
 
-const GEAR_ASSET = EMOJI.gear;
+// The gear's own axis, in OpenMoji's 72-unit space. The spin must turn around it, not
+// around the box centre.
+const GEAR_NATIVE_CX = 36;
+const GEAR_NATIVE_CY = 34.9064;
 
 export function GearNode({
   x,
@@ -38,7 +42,7 @@ export function GearNode({
         <g transform={`translate(${pivot.x} ${pivot.y})`}>
           <g>
             <EmojiImage
-              asset={GEAR_ASSET}
+              asset={EMOJI.gear}
               x={x - pivot.x}
               y={y - pivot.y}
               size={size}
@@ -70,13 +74,17 @@ export function GearNode({
         } as React.CSSProperties
       }
     >
-      <EmojiImage asset={GEAR_ASSET} x={x} y={y} size={size} />
+      <EmojiImage asset={EMOJI.gear} x={x} y={y} size={size} />
     </g>
   );
 }
 
 function gearPivot(x: number, y: number, size: number) {
-  return emojiInkCenter(GEAR_ASSET, x, y, size);
+  const axis = emojiInkPoint(EMOJI.gear, size, {
+    x: GEAR_NATIVE_CX,
+    y: GEAR_NATIVE_CY,
+  });
+  return { x: x + axis.x, y: y + axis.y };
 }
 
 function activeSpinKeyTime({ activeMs, cycleMs }: GearSpin): string {
