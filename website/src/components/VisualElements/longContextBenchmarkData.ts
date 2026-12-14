@@ -30,7 +30,7 @@ export type BenchmarkRow = {
 
 export const ARENA_SOURCE = 'https://contextarena.ai/';
 export const ARENA_PROVENANCE =
-  'Context Arena measurement (Google DeepMind MRCR v2 dataset and scorer, OpenRouter runs, retrieved September 2026)';
+  'Context Arena measurement (Google DeepMind MRCR v2 dataset and scorer, OpenRouter runs, retrieved December 2026)';
 
 // Data-driven row construction: one spec per model, derived fields computed once.
 type RowSpec = {
@@ -333,6 +333,19 @@ export const benchmarkRows: BenchmarkRow[] = [
       scores: [98.7, 97.5, 99.3, 96.5, 92.3, 67.7, 29.7, null],
       auc1m: 41.2,
       signalTone: 'warning',
+    })
+  ),
+  buildRow(
+    independent({
+      id: 'qwen-38-27b',
+      vendorClaims: [],
+      advertisedWindow: '262K–1M',
+      vendor: 'Alibaba',
+      model: 'Qwen 3.8 27B',
+      mode: 'medium effort',
+      scores: [99.3, 99.2, 96.7, 97.9, 78.9, null, null, null],
+      auc1m: 15.93,
+      signalTone: 'data',
     })
   ),
   buildRow(
