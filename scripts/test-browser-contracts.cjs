@@ -5510,6 +5510,191 @@ async function inspectResponsiveRoutes(routes) {
   }
 }
 
+// ----------------------------------------------------- candidate board tiles
+// The four model cards must render as equal tiles that fit their contents.
+// CSS-module class names are hashed, so the board is found by layout only: a
+// <ul> in grid mode whose four children are flex columns.
+const CANDIDATE_BOARD_ROUTE = "/selecting-production-llms";
+const CANDIDATE_BOARD_WIDTHS = [1440, 390];
+
+async function inspectCandidateBoardTiles() {
+  for (const width of CANDIDATE_BOARD_WIDTHS) {
+    await withPage(
+      `candidate-board-${width}`,
+      { width, height: 900 },
+      async (page) => {
+        await page.goto(siteUrl(CANDIDATE_BOARD_ROUTE), {
+          waitUntil: "networkidle0",
+        });
+        const boardReady = async () => {
+          const boards = [...document.querySelectorAll("ul")].filter(
+            (ul) => getComputedStyle(ul).display === "grid",
+          );
+          return boards.some(
+            (ul) =>
+              ul.children.length === 4 &&
+              getComputedStyle(ul.children[0]).display === "flex",
+          );
+        };
+        await page.waitForFunction(boardReady, { timeout: 30000 });
+        const rows = await page.evaluate(() => {
+          const boards = [...document.querySelectorAll("ul")].filter(
+            (ul) => getComputedStyle(ul).display === "grid",
+          );
+          const board = boards.find(
+            (ul) =>
+              ul.children.length === 4 &&
+              getComputedStyle(ul.children[0]).display === "flex",
+          );
+          if (!board) return [];
+          return [...board.children].map((card) => {
+            const rect = card.getBoundingClientRect();
+            const childBottom = Math.max(
+              ...[...card.children].map(
+                (child) => child.getBoundingClientRect().bottom - rect.top,
+              ),
+            );
+            return { h: rect.height, childBottom };
+          });
+        });
+        if (rows.length !== 4) throw new Error("expected 4 candidate cards");
+        const heights = rows.map((row) => row.h);
+        const maxDelta = Math.max(...heights) - Math.min(...heights);
+        if (maxDelta > 1)
+          throw new Error(
+            `candidate cards differ in height by ${maxDelta.toFixed(2)}px`,
+          );
+        for (const row of rows) {
+          if (row.childBottom > row.h + 0.5)
+            throw new Error("candidate card content overflows its tile");
+        }
+      },
+    );
+  }
+}
+
+// ------------------------------------------------------------- jobs board tiles
+// The jobs board writes every title and every requirement as one SVG text line.
+// Copy that outgrows its tile is clipped, not wrapped, so the tile surface is the
+// bound: the source guard measures the characters, this measures what rendered.
+const JOB_TILE_VIEWPORTS = [1440, 390];
+
+async function inspectJobTiles() {
+  for (const width of JOB_TILE_VIEWPORTS) {
+    await withPage(
+      `job-tiles-${width}`,
+      { width, height: 1200 },
+      async (page) => {
+        await page.goto(siteUrl(CANDIDATE_BOARD_ROUTE), {
+          waitUntil: "networkidle0",
+        });
+        const boardReady = () =>
+          [...document.querySelectorAll("svg text")].some((text) =>
+            text.textContent.startsWith("Pair on a"),
+          );
+        await page.waitForFunction(boardReady, { timeout: 30000 });
+        const tiles = await page.evaluate(() => {
+          // Two boards share the DOM; only one is laid out. Measure the visible one, so
+          // the check holds the phone's narrower tiles at the phone's width.
+          const board = [...document.querySelectorAll("svg")].find(
+            (svg) =>
+              svg.getBoundingClientRect().width > 0 &&
+              [...svg.querySelectorAll("text")].some((text) =>
+                text.textContent.startsWith("Pair on a"),
+              ),
+          );
+          if (!board) return [];
+          return [...board.children]
+            .filter((node) => node.tagName === "g")
+            .map((tile) => {
+              // DiagramTileSurface is the tile's only wide rect; the art's shapes
+              // are small, so the width alone identifies the tile box.
+              const surface = [...tile.querySelectorAll("rect")].find(
+                (rect) => rect.width.baseVal.value > 300,
+              );
+              if (!surface) return null;
+              const box = surface.getBBox();
+              const frame = surface.getBoundingClientRect();
+              return {
+                box,
+                texts: [...tile.querySelectorAll("text")].map((text) => {
+                  const bounds = text.getBBox();
+                  return {
+                    content: text.textContent,
+                    left: bounds.x,
+                    right: bounds.x + bounds.width,
+                    top: bounds.y,
+                    bottom: bounds.y + bounds.height,
+                  };
+                }),
+                frame: {
+                  width: frame.width,
+                  left: frame.left,
+                  right: frame.right,
+                  top: frame.top,
+                  bottom: frame.bottom,
+                },
+                // Actors are nested emoji svgs. Their own transforms are unreadable
+                // from getBBox, so they are measured on screen against the surface.
+                glyphs: [...tile.querySelectorAll("svg[aria-label]")].map(
+                  (glyph) => {
+                    const rect = glyph.getBoundingClientRect();
+                    return {
+                      label: glyph.getAttribute("aria-label"),
+                      left: rect.left,
+                      right: rect.right,
+                      top: rect.top,
+                      bottom: rect.bottom,
+                    };
+                  },
+                ),
+              };
+            })
+            .filter(Boolean);
+        });
+        if (tiles.length !== 4)
+          throw new Error(`expected 4 job tiles, found ${tiles.length}`);
+        const inset = 4;
+        for (const tile of tiles) {
+          for (const text of tile.texts) {
+            const overflows =
+              text.left < tile.box.x + inset ||
+              text.right > tile.box.x + tile.box.width - inset ||
+              text.top < tile.box.y ||
+              text.bottom > tile.box.y + tile.box.height;
+            if (overflows)
+              throw new Error(
+                `job tile copy overflows at ${width}px: "${text.content}"`,
+              );
+          }
+          const names = new Set(tile.glyphs.map((glyph) => glyph.label));
+          const session = tile.texts.some((text) =>
+            text.content.startsWith("Pair on a"),
+          );
+          // Both coding tiles are sessions: the operator talks with the agent, the
+          // agent edits the device.
+          if (!session) continue;
+          for (const actor of ["agent", "gear"])
+            if (!names.has(actor))
+              throw new Error(`a coding tile draws no ${actor} at ${width}px`);
+          if (!tile.frame.width) continue;
+          for (const glyph of tile.glyphs) {
+            const escapes =
+              glyph.left < tile.frame.left - 1 ||
+              glyph.right > tile.frame.right + 1 ||
+              glyph.top < tile.frame.top - 1 ||
+              glyph.bottom > tile.frame.bottom + 1;
+            if (escapes)
+              throw new Error(
+                `a ${glyph.label} glyph escapes its tile at ${width}px`,
+              );
+          }
+        }
+      },
+    );
+  }
+}
+
 async function main() {
   runBuild();
   const routes = routesFromSitemap();
@@ -5531,6 +5716,11 @@ async function main() {
   await withRetry(() => inspectFigureAnchor(), "inspectFigureAnchor");
   await withRetry(() => inspectDecisionModel(), "inspectDecisionModel");
   await withRetry(() => inspectDecisionRuntimes(), "inspectDecisionRuntimes");
+  await withRetry(
+    () => inspectCandidateBoardTiles(),
+    "inspectCandidateBoardTiles",
+  );
+  await withRetry(() => inspectJobTiles(), "inspectJobTiles");
   const responsiveContainers = await inspectResponsiveRoutes(routes);
   if (!responsiveContainers)
     fail("no responsive diagrams found in generated routes");

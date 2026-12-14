@@ -1,0 +1,181 @@
+.key text {
+  fill: var(--text-muted);
+  font-family: var(--font-mono-human);
+  font-size: 9.5px;
+}
+
+/* Band titles name the unit once per band. Every mark in the band reads against
+   that one unit, so no mark repeats it. */
+.bandTitle {
+  fill: var(--text-heading);
+  font-family: var(--font-mono-spec);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.axis {
+  fill: var(--text-muted);
+  font-family: var(--font-mono-spec);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+
+.track {
+  stroke: var(--border-default);
+  stroke-width: 1;
+}
+
+/* The ledger is a list: its board names sit one step below a card's headline.
+   Both board sheets share this size; the noun decides the rank, not the sheet. */
+.rowLabel {
+  fill: var(--text-heading);
+  font-family: var(--font-mono-human);
+  font-size: 11px;
+}
+
+.name {
+  fill: var(--text-heading);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.detail {
+  fill: var(--text-muted);
+  font-family: var(--font-mono-human);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.markLabel {
+  fill: var(--text-heading);
+  font-family: var(--font-mono-human);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Absence is written, not drawn as a zero: an empty cell must never read as a
+   measured low score. */
+.absent {
+  fill: var(--text-muted);
+  font-family: var(--font-mono-human);
+  font-size: 9.5px;
+  font-style: italic;
+}
+
+/* Rates are a span with end caps; scores are squares. Two mark shapes, two
+   meanings, so the fill channel is free to carry provenance. */
+.rateBar,
+.rateCap {
+  stroke: var(--text-heading);
+  stroke-width: 2;
+}
+
+.bandRule {
+  stroke: var(--border-default);
+  stroke-width: 1;
+}
+
+.squareSolid {
+  fill: var(--text-heading);
+}
+
+.squareOpen {
+  fill: var(--surface-page);
+  stroke: var(--text-heading);
+  stroke-width: 1.2;
+}
+
+.leader {
+  stroke: var(--border-default);
+  stroke-width: 1;
+}
+
+/* Model focus (pointer only). Story: read one model across every board.
+   Meaning: the focused model keeps full ink; every other model steps back; the
+   chrome (axis, grid, track, board name, caption) never moves. Benefit: one
+   card's record stands out in a dense sheet. Static fallback: every mark is full
+   ink. The state never runs unattended, so it needs no pause control and teaches
+   no false process. */
+.model {
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.modelDimmed {
+  opacity: 0.3;
+  /* Hover intent: a pass across the sheet does not flash every model. */
+  transition-delay: 120ms;
+}
+
+/* One transparent band per row. The band maps the pointer to the nearest model
+   ink, so an 8px square is not the only target and no target can steal a
+   neighbour's hover. */
+.hoverBand {
+  fill: none;
+  pointer-events: all;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .model {
+    transition: none;
+  }
+}
+
+.bar {
+  fill: var(--text-heading);
+}
+
+.logo {
+  fill: var(--text-heading);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}
+
+.anthropic {
+  mask-image: url('/img/model-logos/anthropic.svg');
+  -webkit-mask-image: url('/img/model-logos/anthropic.svg');
+}
+
+.openai {
+  mask-image: url('/img/model-logos/openai.svg');
+  -webkit-mask-image: url('/img/model-logos/openai.svg');
+}
+
+.deepseek {
+  mask-image: url('/img/model-logos/deepseek.svg');
+  -webkit-mask-image: url('/img/model-logos/deepseek.svg');
+}
+
+.inception {
+  mask-image: url('/img/model-logos/inception.svg');
+  -webkit-mask-image: url('/img/model-logos/inception.svg');
+}
+
+.monogram {
+  fill: var(--text-heading);
+  font-family: var(--font-mono-spec);
+  font-weight: 700;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

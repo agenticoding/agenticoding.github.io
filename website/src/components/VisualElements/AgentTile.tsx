@@ -24,8 +24,6 @@ type AgentTileLayout = {
   centerX: number;
   iconSize: number;
   iconY: number;
-  agentTop: number;
-  agentBottom: number;
   detailY: number;
   eyebrowY: number;
   titleY: number;
@@ -357,14 +355,11 @@ function agentTileLayout(
   const contentBottom = eyebrowY - DIAGRAM_GRID;
   const availableHeight = contentBottom - contentTop;
   const iconSize = fitAgentIconSize(requestedIconSize, availableHeight);
-  const visualHeight = workingAgentVisualHeight(iconSize);
   const iconY = (contentTop + contentBottom) / 2;
   return {
     centerX,
     iconSize,
     iconY,
-    agentTop: iconY - visualHeight / 2,
-    agentBottom: iconY + visualHeight / 2,
     // One grid plus a 2px optical inset, so descenders clear the tile border (= 10px).
     detailY: y + height - (DIAGRAM_GRID + DIAGRAM_HALF / 2),
     eyebrowY,

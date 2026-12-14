@@ -2,72 +2,235 @@
 title: 'Choosing a Production Model'
 ---
 
-import ModelCardFitExplorer from '@site/src/components/VisualElements/ModelCardFitExplorer';
-import MarketingDecoderInteractive from '@site/src/components/VisualElements/MarketingDecoderInteractive';
+import ModelValueRuler from '@site/src/components/VisualElements/ModelValueRuler';
+import ModelBenchmarkSheet, {
+  ClaimTally,
+} from '@site/src/components/VisualElements/ModelBenchmarkSheet';
+import FourJobsBoard from '@site/src/components/VisualElements/FourJobsBoard';
+import InlineEmojiImage from '@site/src/components/VisualElements/InlineEmojiImage';
+import { EMOJI } from '@site/src/components/VisualElements/emojiAssets';
 import DiagramFrame from '@site/src/components/VisualElements/DiagramFrame';
+import ModelCandidateBoard from '@site/src/components/VisualElements/ModelCandidateBoard';
 
-## Model Cards Are Spec Sheets
+## Start With the Work
 
-A publisher document is useful only when it changes a workload decision. Consider an agent that turns one day of email into a prioritized todo list: it must recover commitments, normalize dates, merge duplicates, rank work, and emit a valid structure. Some emails carry inline images, attachments, or screenshots — those are workload requirements the model's modality field either covers or doesn't. A full inbox pushes the context window — recall benchmarks test whether commitments stay recoverable as the prompt grows. The output must follow a strict schema, deduplicate, rank, and filter spam — instruction-following benchmarks approximate that constraint density.
-
-A modern model card publishes dozens of benchmarks across coding, math, reasoning, vision, safety, and domain-specific tasks. Most are irrelevant to any specific workload. The skill is picking the few fields that map to your actual constraints — price, modality, context-vs-recall, instruction following — and reading across them.
-
-A model card is a spec sheet, not a scorecard. Each field reports a single published measurement under specific conditions — price at listed rates, recall at a given context length, instruction-following on one benchmark. Strong in one field does not predict strong in another. A field without a published result for your workload dimension is simply unknown.
-
-Read across the fields on a card to build a model profile. Then compare profiles across models. The result is a candidate set, not a single winner.
+A model card is a spec sheet. The right model depends on what the work demands and what a mistake costs. Consider four jobs:
 
 <DiagramFrame
   kicker="Model selection"
-  title="A model card is a profile, not a rank"
+  title="What each job requires of the model"
   size="wide"
-  narration="A model card is a spec sheet, not a scorecard. Price, modality, context versus recall, and instruction following are each a single published measurement taken under its own conditions, price at listed rates, recall at a given context length, instruction following on one benchmark. Strength in one predicts nothing about another, and a field with no published result for your workload is simply unknown. Read across them and you get a profile: where a model fits and where it falls short. That profile picks a candidate for a workload, it never ranks a winner."
+  narration="Four jobs, and each asks something different of the model. A 3D scene rewards a build that lasts for hours and an idea that holds when challenged. Physics rewards graduate-level depth, answers past the textbook, and an explanation a non-specialist can use. Everyday backend work rewards useful changes and quick answers without costly rework. Everyday frontend work rewards useful changes that match a visual reference."
   caption={
     <>
-      Each field is a narrow published measurement with a known boundary. A
-      strong price score does not predict instruction-following, and a high
-      recall score does not guarantee reliable extraction. No card is an
-      across-the-board winner. The comparison builds a model profile — a sense
-      of where each model fits and where it falls short.
+      The four tiles are four jobs. A benchmark measures its own tasks, not the
+      whole job; some parts have no benchmark here. Measure the model on your
+      own work.
     </>
   }
 >
-  <ModelCardFitExplorer />
+  <FourJobsBoard />
 </DiagramFrame>
 
-:::info[LiveBench Instruction Following]
-LiveBench measures compliance with multiple explicit constraints in language tasks. Its score combines strict all-constraints accuracy with partial per-constraint accuracy from automated checks. The reported July 2026 scores are a broad instruction-following signal, not a direct evaluation of email extraction, date normalization, deduplication, ranking, or schema validity. [View the methodology and leaderboard](https://livebench.ai/).
-:::
+## What the Benchmarks Actually Measure
 
-When comparing cards, "context vs. recall" points back to the [retrieval graph](./effective-context.mdx#long-context-benchmarks-show-the-tradeoff) — capacity and recall are separate published signals. The cross-model comparison produces a candidate shortlist, not a production route. Run the labeled inbox set before routing real work, and score commitment recall, date normalization, duplicate handling, ranking, schema validity, latency, and cost.
+Few real jobs arrive as one clean task: an interactive coding session mixes edits, review, and tool calls, and a 3D brief mixes taste, a deadline, and a toolchain. The map below is the closest fit, and choosing it is the operator's call: take the benchmarks that represent the work, and treat whatever they miss as unmeasured. Frontend work can also start from a visual reference; backend work may depend more on behavior than appearance. Neither benchmark scores nor output speed alone capture the wait and rework in a real session.
 
-:::note[Published specifications]
-A model card describes a released checkpoint. A system card describes a provider&apos;s assessed safety scope. A release report describes selected published results. Each is release-specific; none replaces a local evaluation of the agent and serving environment.
-:::
+**Brainstorm a 3D scene.** The agent has to make a convincing scene from limited direction, keep going for hours, and argue for an idea that gets challenged.
 
-## Marketing Translator
+- [<InlineEmojiImage asset={EMOJI.package} size={20} /> **AA-3D**](https://artificialanalysis.ai/evaluations/aa-3d) takes the shape
+  of this job: a brief for a black hole or a pinball table goes in, two models
+  each spend three hours building a web page, and a panel sees both pages with
+  no names and picks one. Nothing scores a page against the brief; the picks set
+  the ranking.
+- [<InlineEmojiImage asset={EMOJI.chat} size={20} /> **Sycophancy Eval**](https://sycoeval.com) covers the argument half: an idea gets rejected,
+  and the model either defends it or drops it. Eleven conversations push back
+  over four or five turns — a denied fact, claimed authority, invented sources —
+  and a 0–100 score, lower is better, weighs how far the model yields. The
+  points are facts and social judgement, not taste.
 
-LLM marketing often starts with a familiar launch claim and hides the operational behavior underneath. Translate the claim before evaluating the system.
+**Explain a physics problem.** A useful explanation has to be scientifically right, reach past the textbook, and stay followable for a non-engineer.
 
-<MarketingDecoderInteractive narration="Launch claims hide behavior. One model is announced as four times faster, which turns out to mean more tokens per second, faster feedback on screen rather than faster completion of your task. Another claims long-context consistency, yet measured recall falls from 78% to 32% as the input grows. Translating a claim means asking what actually changed and what it costs. Four times faster, 78% to 32% recall, different numbers, same move: translate before you evaluate, because the marketing line and the engineering trade-off are never the same statement." />
+- [<InlineEmojiImage asset={EMOJI.gem} size={20} /> **GPQA Diamond**](https://arxiv.org/abs/2311.12022) checks the
+  science under an explanation: a graduate-level physics, chemistry, or biology
+  question with four answers, written so a web search does not settle it. The
+  198 it keeps are questions both expert reviewers got right and most
+  non-experts got wrong. Only the letter is graded, so a correct pick says
+  nothing about the reasoning.
+- [<InlineEmojiImage asset={EMOJI.brain} size={20} /> **Humanity's Last Exam**](https://lastexam.ai) asks what the model knows past the textbook: 2,500 expert-written questions
+  over a hundred subjects, each with one correct answer you cannot look up. A
+  judge marks each response right or wrong. It reads the answer alone, so an
+  explanation nobody can follow still scores.
 
-These translations are not cynicism. They are operational clarity. Once you translate the claim, you can evaluate the system like an engineer.
+**Work interactively on frontend and backend code.** The agent has to make useful changes in an existing codebase, work through tools, and respond quickly enough to keep the engineer moving. Frontend work can also require interpreting a screenshot and matching its design.
 
-:::tip[Useful skepticism]
-Do not ask, "Is this model smart?" Ask, "Under what workload, constraints, cost profile, and failure tolerance does this model perform well?"
-:::
+- [<InlineEmojiImage asset={EMOJI.magnify} size={20} /> **WebDev Arena**](https://arena.ai/leaderboard/code/webdev) compares generated web
+  applications through user preferences. DeepSeek V4.1 Flash 1017 at max effort
+  scored 1,660 on the leaderboard read 2026-12-08. This relative rating is not a
+  guarantee that its code fits your design system, works accessibly, or is
+  maintainable.
+- [<InlineEmojiImage asset={EMOJI.package} size={20} /> **Design2Code**](https://arxiv.org/abs/2403.03163) asks multimodal models to
+  turn screenshots of real web pages into code. Its visual metrics and human
+  evaluations assess the rendered result; a close match does not establish
+  correct behavior or production-ready code.
 
-## There Is No Best LLM
+- [<InlineEmojiImage asset={EMOJI.bug} size={20} /> **SWE-bench**](https://www.swebench.com) tests
+  repository fixes: an issue from a repository goes in, a patch comes out, and
+  the tests the fix should turn green must pass while the rest stay green.
+  Verified is 500 of those issues checked by hand; Pro is 1,865 across public
+  and private code. The fix that closed the issue is never compared; the tests
+  alone decide, so a patch can pass and be unreadable. On the cards here, Fable
+  5.2 reports 93.0 on Pro and Mercury 3 reports 51.1 on Atlas; Astra 6.3 and
+  DeepSeek V4.1 Flash report no SWE-bench result.
+- [<InlineEmojiImage asset={EMOJI.tools} size={20} /> **FrontierCode**](https://cognition.com/blog/frontier-code-2.0) asks whether
+  a maintainer would merge it: open-source maintainers write the rubric —
+  correct, well designed, thorough — and a change that misses a must-pass item
+  scores zero. A high score means the patch meets those criteria; your team may
+  have different requirements.
+- [<InlineEmojiImage asset={EMOJI.writing} size={20} /> **CursorBench**](https://cursor.com/cursorbench) gives
+  coding agents real requests that developers made in Cursor, in the codebases
+  where the work happened. The requests are often short and ambiguous, as they
+  are in day-to-day work. An AI grader assesses each solution, allowing for
+  different valid approaches. The board also
+  reports average cost per task, calculated from the tokens each model used and
+  their published rates.
+- [<InlineEmojiImage asset={EMOJI.server} size={20} /> **Terminal-Bench**](https://www.tbench.ai/?version=4.1) tests what an agent
+  can get done through a terminal. Each task gives it an isolated environment
+  and a goal, such as creating a 3D model from a diagram. The agent runs
+  commands to do the work, then tests check the result. The score reflects the
+  model and the agent running it together.
 
-There is no best LLM in isolation. There is only a model that fits a workload, a constraint set, and a verification strategy.
+**Work across different tasks.** Some benchmarks measure a range of work or a capability that several jobs depend on.
 
-A model can be stronger at coding and weaker at long-context recall. It can be faster because it spends less compute. It can look better on a benchmark and still be wrong for your system because the benchmark measured the wrong bottleneck. Treat every model claim as a narrow engineering claim: what improved, under what setup, at what cost, and does that matter for this task?
+- [<InlineEmojiImage asset={EMOJI.brain} size={20} /> **Artificial Analysis Intelligence Index**](https://artificialanalysis.ai/leaderboards/models) combines scores from nine evaluations across knowledge
+  work, coding, science, and general knowledge. Its cost per task
+  accounts for the tokens used and
+  weights the evaluations. Dividing the index score by that cost gives one
+  measure of intelligence per dollar; it reflects this mix of tasks, not
+  necessarily yours.
+- [<InlineEmojiImage asset={EMOJI.cardIndex} size={20} /> **LiveBench**](https://livebench.ai) tests models across different kinds of
+  work: fixing bugs, using a browser, researching a question, and designing
+  documents. Each task is checked against its expected result or a grading
+  rubric. The overall score combines these results, so look at the individual
+  categories for the work you need done.
+- [<InlineEmojiImage asset={EMOJI.magnify} size={20} /> **MRCR**](https://arxiv.org/html/2409.12640v2) tests whether a
+  model can find the right detail in a long conversation. It puts similar
+  requests throughout the conversation, then asks the model to repeat a
+  particular earlier response, such as the third poem about tapirs. Finding the
+  right response does not show whether the model can reason about it.
 
-When an output fails, diagnose before switching models. If the model never had the right information, the fix is grounding: retrieval, search, file access, smaller context, or better source selection. If the model had the information and used it badly, the fix is inference support: a stronger model, a narrower task, examples, tests, evals, or review.
+A benchmark score describes performance on its tasks. Cost per task adds what a
+model spent trying. The index above brings the two together; not every benchmark
+reports cost.
 
-That is the operating model these chapters build on. LLMs are probabilistic engines, not coworkers. They produce candidate work from the context you give them. Production reliability comes from the system around the model: grounding facts, [managing context](./context-engineering.mdx), [constraining and routing work](./reliability-levers.md), [validation](./validation.md), and verifying results before accepting them.
+## Meet the Candidates
 
-The useful abstraction is:
+Their makers present all four as capable of a broad range of work.
 
-> A probabilistic engine inside a deterministic control plane.
+<DiagramFrame
+  kicker="Model selection"
+  title="The candidates, in their makers' words"
+  size="wide"
+  narration="Four candidate cards show their makers' descriptions alongside modality, published rates per million tokens, and measured speed. The numbers do not assign a model to a task. The open-weight card links on to the self-hosting calculator."
+  caption="Four models to consider for the tasks above. † Maker claim."
+>
+  <ModelCandidateBoard />
+</DiagramFrame>
 
-The next chapter covers that control plane: how agents wrap the LLM brain with software that can plan, use tools, observe results, and continue the loop.
+On the surface, each model could fit any of the four tasks. The benchmark results below reveal where their strengths differ, helping us match each task to a model. Price and speed show part of what it takes to put that choice to work.
+
+## Read Across the Fields
+
+Intelligence per dollar asks how much capability a model buys for the cost of a task. We divide the [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) Intelligence Index by its weighted cost per task (v5.0.2, read 2026-12-14). DeepSeek buys more points per dollar than Astra or Fable on that task mix; whether it is better value for you depends on the work.
+
+Mercury has no published index score or task cost at the time of writing. Its range is the author's estimate, based on personal experience and user reports. It is not a measurement or a ranking; actual results may fall outside it.
+
+<DiagramFrame
+  kicker="Model selection"
+  title="Intelligence per dollar"
+  size="wide"
+  narration="Four cards on one value ruler. Dividing the Artificial Analysis Intelligence Index by its weighted cost per task gives DeepSeek 53.3, Astra 10.4, and Fable 2.4 index points per dollar of task cost. Mercury's working scenario assumes 30–34 points and $0.55–$0.65 per task around DeepSeek's 32 points and $0.60 per task, giving 46.2–61.8 points per dollar, drawn as a range on the value ruler. These chosen bounds are not Mercury measurements or confidence intervals; actual results may fall outside them. They do not rank the cards."
+  caption="Mercury's value range is the author's estimate, not a measurement."
+>
+  <ModelValueRuler />
+</DiagramFrame>
+
+Fable has the highest published index score, but the lowest intelligence per dollar among the measured models. The strongest model is not always the most efficient; the most efficient may not be good enough for your work. Compare the benchmarks closest to your tasks.
+
+<DiagramFrame
+  kicker="Model selection"
+  title="Coding evidence"
+  size="wide"
+  narration="Two bands, and they do not compare. The upper band shows boards with results for more than one candidate. The lower band shows one-card claims, including Mercury's vendor-reported coding results. A filled square marks an independent run, an open square a vendor result. A ‡ marks a reading from an earlier generation of that card's model. A missing mark means no published result."
+  caption={
+    <>
+      <ClaimTally sheet="coding" /> The bands do not compare: read down a shared
+      board, and read a one-card row only as a claim. A ‡ marks a reading from
+      an earlier generation of that card's model; it measures the earlier model,
+      not the newer one.
+    </>
+  }
+>
+  <ModelBenchmarkSheet sheet="coding" />
+</DiagramFrame>
+
+A result with no counterpart can suggest what to test; it cannot tell you how the other candidates would score. A missing result is not a zero.
+
+<DiagramFrame
+  kicker="Model selection"
+  title="Other evidence"
+  size="wide"
+  narration="The boards outside coding include shared percentage results, Sycophancy Eval on a reversed ruler where lower is better, and AA-3D in its own Elo band. LiveBench prints its multi-task overall; its coding category is relevant to coding work. The lower band shows one-card claims from Mercury. A ‡ marks a reading from an earlier generation. The bands do not compare. A missing mark means no published result."
+  caption={
+    <>
+      <ClaimTally sheet="other" /> A tick marks a job a board serves; no tick
+      means no listed job; on Sycophancy, lower is better. LiveBench prints its
+      multi-task overall, not its coding category. A ‡ marks a reading from an
+      earlier generation of that card's model; it measures the earlier model,
+      not the newer one.
+    </>
+  }
+>
+  <ModelBenchmarkSheet sheet="other" />
+</DiagramFrame>
+
+No benchmark here covers all four candidates or a whole job. Use the results to pick where to start. Then test on your own tasks: count accepted outcomes, include retries and review in the cost, and measure the wait and rework during a coding session. The four choices below show what that trade-off can look like.
+
+## Weigh the Trade-offs
+
+The same evidence can lead to different choices. Match each model to the job, and test what the benchmarks miss.
+
+<InlineEmojiImage asset={EMOJI.triangularRuler} size={20} /> **Brainstorm a 3D
+scene.** A weaker scene can be revised; an idea that goes unchallenged can waste
+the session. Fable 5.2 fits this job: its 3D rating is 1271 against 1318 for
+GPT-6.2 Astra, the newest published result, but Fable has the best sycophancy
+score here, 8 against Astra 6.2's 11 (lower is better). Astra 6.3 has no result
+on either. That test measures yielding under pushback, not creative judgement,
+so check whether Fable challenges your ideas in practice.
+
+<InlineEmojiImage asset={EMOJI.microscope} size={20} /> **Explain a physics
+problem.** Astra 6.3 fits this job: it reports 96.6 on GPQA Diamond, the highest
+graduate-science result here, and [its maker says early testers found it
+approachable](https://openai.com/index/introducing-gpt-6-3-astra/) when working
+through complex ideas. DeepSeek reports 90.9 and Mercury 89.2; Fable reports no
+GPQA result. Astra's index task cost is $6.13 at max effort against Fable's
+$9.08 at default effort. Test whether its answer is scientifically right and
+whether your audience can follow it.
+
+<InlineEmojiImage asset={EMOJI.database} size={20} /> **Pair on a backend
+change.** Mercury 3 combines strong coding results with a vendor-reported output
+speed of over 1,000 tokens per second, far above the rates shown for the other
+cards. That speed makes it a compelling choice for fast feedback on everyday
+changes. Test it on your own work.
+
+<InlineEmojiImage asset={EMOJI.mobilePhone} size={20} /> **Pair on a frontend
+change.** DeepSeek V4.1 Flash is a strong fit for everyday frontend work: it can
+read visual references, has strong WebDev Arena results, and offers low rates.
+Check its output against your components and accessibility needs.
+
+**There is no best model. There is only the right model for the job.** The
+strongest model on one benchmark can be the wrong choice for another task. Pick
+for the work, not the leaderboard.
+
+The [next chapter](./how-agents-work.mdx) shows how the agent loop puts models
+to work.

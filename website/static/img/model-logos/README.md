@@ -2,10 +2,13 @@
 
 Official lab marks for the two figure tables that carry them: the self-hosting
 map (`open-weight-models-nov-2026.md` dataset) and the decision models
-(`open-weight-classifiers-nov-2026.md` dataset). `ToolMark` renders transparent
-silhouettes as monochrome CSS masks (`background: var(--text-heading)`) —
-the page carries no brand colour. Each file holds the emblem alone: marks are
-painted at 18 px, where a lockup's wordmark adds only illegible fuzz. Compound
+(`open-weight-classifiers-nov-2026.md` dataset), plus the four lab marks that
+open a maker heading in `selecting-production-llms.mdx`. `ToolMark`
+renders transparent silhouettes as monochrome CSS masks (`background:
+var(--text-heading)`) — the page carries no brand colour. Each file holds the
+emblem alone: marks are painted at 18 px in the figure tables, in the 48 px
+tile that heads a maker section, and at 24 px inline, where a lockup's wordmark
+adds only illegible fuzz. Compound
 artwork whose internal geometry lives in colour relationships (Z.ai, Tencent)
 is rendered directly with one image element and the shared achromatic filters
 instead. A lab with no official vector is not listed here and has no file: the
@@ -28,6 +31,7 @@ never shows a hole and never shows an unofficial redraw.
 | `nous.svg`          | Nous Research  | https://nousresearch.com (header `data-nous-badge` inline SVG)                                                              | Emblem kept whole (badge frame + portrait); path data compressed with SVGO float precision 3 for a sane file size; root normalized to viewBox + `currentColor`; rendered as a mask               |
 | `cloudflare.svg`    | Cloudflare     | https://www.cloudflare.com (nav logo, `#nav-logo-icon` inline SVG)                                                          | Emblem only (the site draws the wordmark as a separate element); viewBox kept at the site's own 341×156 cloud; geometry verbatim, the two official fills flattened to one silhouette by the mask |
 | `openbmb.svg`       | OpenBMB        | https://www.openbmb.cn/images/logo.svg (site logo; same emblem as `/favicon.svg`)                                           | Emblem only: the OpenBMB wordmark paths removed, viewBox cropped to the 28×28 dot grid; geometry verbatim, the blue/cyan pair flattened to one silhouette by the mask                            |
+| `inception.svg`     | Inception Labs | https://www.inceptionlabs.ai (nav emblem, inline SVG beside the Inception wordmark)                                         | Emblem only: the wordmark paths dropped, viewBox cropped to the scattering-squares bounding box; geometry verbatim, the yellow `#F3C719` flattened to one silhouette by the mask                 |
 
 Already sourced earlier: `anthropic.svg`, `deepseek.svg`, `openai.svg` (root
 `width`/`height` dropped so each viewBox drives the mask scale).
@@ -47,7 +51,7 @@ tile. The other labs above draw theirs too.
 Logos are trademarks of their respective owners (Google LLC, Meta Platforms,
 Inc., NVIDIA Corporation, Alibaba Group / Qwen, Cloudflare, Inc., OpenBMB,
 Tencent Holdings / Hunyuan, Z.ai (Zhipu), Mistral AI, Moonshot AI, Poolside
-Inc., Reflection AI, Ricursive Intelligence). Underlying project licences where
+Inc., Reflection AI, Ricursive Intelligence, Inception Labs). Underlying project licences where
 known: Gemma terms (Google),
 Qwen Apache-2.0, Hunyuan community licences, GLM model licence (Z.ai),
 Mistral Apache-2.0, Kimi Open Source / Modified-MIT (Moonshot K2), Poolside

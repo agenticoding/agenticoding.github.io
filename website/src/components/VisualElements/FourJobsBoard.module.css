@@ -1,0 +1,85 @@
+.container {
+  display: block;
+  margin-inline: auto;
+  max-width: 760px;
+  padding-block-end: var(--space-1);
+}
+
+.diagram {
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+  font-feature-settings: var(--font-mono-features);
+}
+
+.stroke {
+  vector-effect: non-scaling-stroke;
+}
+
+/* The requirement list states what the book requires of the model, so the rows
+   speak in the system's voice (Neon), never in Radon: `DESIGN_SYSTEM.md` reserves
+   Radon for a human speaker, and no person is drawn in a tile. The drawn dash, not
+   the face, marks the list. Sizes live in `JOB_TILE`, the one owner the copy budget
+   test measures against. */
+.requirement {
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+
+.tileTitle {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.formula {
+  font-family: var(--font-mono-spec);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* The answer's rail: broken, so the two trains read apart at a glance. */
+.dashedLane {
+  stroke-dasharray: 4 4;
+}
+
+/* The landed change is a state, not a pulse. A device whose change region emptied at
+   every clock reset would read as a change that never happened, so the change region
+   is a plain fill in the component and the arrival beat alone marks the moment. */
+
+/* The whole candidate row moves together; only each front plane translates and only
+   the extrusion lengthens behind it. Names arrive inline from the component's
+   generated keyframes. */
+.faceTravel,
+.edgeStretch {
+  animation-duration: 6400ms;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* The depth edges stretch inside a frame rotated onto the depth axis, so each edge's
+   far end — the end that does not move — is the group's own origin. */
+.edgeStretch {
+  transform-box: fill-box;
+  transform-origin: 0 0;
+}
+
+/* SMIL is not reachable from an animation rule, so the falling ball and its resting
+   twin swap under reduced motion instead of freezing. */
+.ballStatic {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diagram * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .ballMotion {
+    display: none;
+  }
+
+  .ballStatic {
+    display: inline;
+  }
+}

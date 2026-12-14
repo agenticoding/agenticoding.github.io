@@ -1,0 +1,157 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* Shared tile height: fits the tallest candidate at each breakpoint (360px
+     desktop / 440px mobile) so every card is the same size. */
+  --card-min-height: 360px;
+}
+
+/* Flex column, not grid: the data band is pinned to the card's base, so a
+   shorter card spends its slack between the maker's voice and the figures
+   instead of leaving a hole under the last row. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  /* Neutralize Infima's `.markdown li+li` margin (4px) so grid stretch
+     aligns every card to the same top edge. */
+  margin: 0;
+  min-height: var(--card-min-height);
+}
+
+.nameRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.name {
+  color: var(--text-heading);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: var(--lh-sm);
+}
+
+.intro {
+  margin: 0;
+  color: var(--text-body);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--lh-sm);
+}
+
+.intro a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* The flow and the figures are one data band: channels describe the card, the
+   published rates and speed quantify it. Auto margin pins the band to the
+   card's base, so the figures line up across a board row. */
+.modality {
+  margin-top: auto;
+  color: var(--text-body);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+/* The data band prints the published figures themselves. A two-column grid
+   aligns every value under its key, so the pair reads as table rows rather
+   than as prose. Keys carry the unit once; values stay bare numbers. */
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: baseline;
+  gap: 2px var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+/* The key, not metadata: at 11px mono uppercase, muted ink drops under 4.5:1
+   and the thin stems grey out. Rank stays in size and weight. */
+.facts dt {
+  color: var(--text-heading);
+  font-family: var(--font-mono-spec);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--text-heading);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A priced card links its rate to the maker's page: underline the value, never
+   colour it, so a discount page never reads as a different measurement. */
+.facts a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.absent {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.quote {
+  margin: 0;
+  padding: 0 0 0 var(--space-2);
+  border: 0;
+  border-left: 1px solid var(--border-emphasis);
+  color: var(--text-body);
+  font-family: var(--font-mono-human);
+  font-feature-settings: var(--font-mono-features);
+  font-size: var(--text-base);
+  font-style: normal;
+  line-height: var(--lh-sm);
+}
+
+.quote p {
+  margin: 0;
+}
+
+/* The card's closing row: the maker attribution, plus the self-hosting route
+   only when the weights are open. Both are links, so both take the link
+   grammar — underline and weight, never a container. */
+/* The card's outbound links take the header's right slot. They set a step below
+   the name — 11px against the 16px title — so attribution reads as metadata and
+   never competes with the model's own label. */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-left: auto;
+}
+
+.links a {
+  color: var(--text-body);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: var(--lh-sm);
+  text-decoration: underline;
+}
+
+/* The frame is the inline-size container; below ~44rem of frame width two
+   columns leave no room for the intro text, so the board folds to one. */
+@container (max-width: 44rem) {
+  .board {
+    grid-template-columns: 1fr;
+    --card-min-height: 440px;
+  }
+}

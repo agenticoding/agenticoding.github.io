@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { EmojiImage } from './ActorNodes';
-import { EMOJI, OPENMOJI_VIEWBOX_SIZE } from './emojiAssets';
+import { EMOJI, emojiInkCenter } from './emojiAssets';
 
 export type GearSpin = {
   activeMs: number;
@@ -11,6 +11,7 @@ export type GearSpin = {
 };
 
 export type GearNodeProps = {
+  /** Nominal box top-left; the glyph's ink is inset from it. */
   x: number;
   y: number;
   size: number;
@@ -19,8 +20,7 @@ export type GearNodeProps = {
   style?: React.CSSProperties;
 };
 
-const GEAR_NATIVE_CX = 36;
-const GEAR_NATIVE_CY = 34.9064;
+const GEAR_ASSET = EMOJI.gear;
 
 export function GearNode({
   x,
@@ -38,7 +38,7 @@ export function GearNode({
         <g transform={`translate(${pivot.x} ${pivot.y})`}>
           <g>
             <EmojiImage
-              asset={EMOJI.gear}
+              asset={GEAR_ASSET}
               x={x - pivot.x}
               y={y - pivot.y}
               size={size}
@@ -70,16 +70,13 @@ export function GearNode({
         } as React.CSSProperties
       }
     >
-      <EmojiImage asset={EMOJI.gear} x={x} y={y} size={size} />
+      <EmojiImage asset={GEAR_ASSET} x={x} y={y} size={size} />
     </g>
   );
 }
 
 function gearPivot(x: number, y: number, size: number) {
-  return {
-    x: x + (size * GEAR_NATIVE_CX) / OPENMOJI_VIEWBOX_SIZE,
-    y: y + (size * GEAR_NATIVE_CY) / OPENMOJI_VIEWBOX_SIZE,
-  };
+  return emojiInkCenter(GEAR_ASSET, x, y, size);
 }
 
 function activeSpinKeyTime({ activeMs, cycleMs }: GearSpin): string {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { figureDrawnLabels } from './figureDrawnLabels.ts';
 
@@ -13,8 +13,15 @@ import { figureDrawnLabels } from './figureDrawnLabels.ts';
  * Reading the real component source (no fixtures) is the point: the assertion is only
  * worth having because it cannot be satisfied by editing this file.
  */
-const drawnTextOf = (component: string): string =>
-  readFileSync(new URL(`./${component}.tsx`, import.meta.url), 'utf8');
+// A figure may keep its copy in a sibling `<Component>Copy` module, so the guard
+// follows it: splitting the copy out must not weaken the check.
+const drawnTextOf = (component: string): string => {
+  const files = [`./${component}.tsx`, `./${component}Copy.ts`];
+  return files
+    .filter((file) => existsSync(new URL(file, import.meta.url)))
+    .map((file) => readFileSync(new URL(file, import.meta.url), 'utf8'))
+    .join('\n');
+};
 
 test('every covered component declares at least one drawn label', () => {
   const emptied = Object.entries(figureDrawnLabels)

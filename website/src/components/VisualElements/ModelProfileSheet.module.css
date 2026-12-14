@@ -1,0 +1,25 @@
+.container {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--text-body);
+}
+
+/* The svg root of a sheet: full width, its own aspect. */
+.sheet {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+  font-feature-settings: var(--font-mono-features);
+}
+
+/* The sheet is drawn at its own design width and centred: scaling a dense label
+   set past 1:1 buys unreadable type, not more figure. */
+.desktopSheet {
+  max-width: 880px;
+}
+
+.mobileSheet {
+  max-width: 520px;
+}
