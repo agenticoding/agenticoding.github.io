@@ -130,21 +130,19 @@ const turn = (
 
 const segment = (segmentId: string) => ({ segmentId, problems: [] });
 
-// The shipped defect shape: one chunk's Sam turns came back in the Alex voice,
-// so only that chunk's segment may fail.
+// The shipped defect shape: a chapter rendered in one voice, so every Sam-holding
+// render unit fails and the problem lands on that unit's segment.
 test('attachVoiceProblems lands the failure on the owning render unit', () => {
   const segments = [segment('c1'), segment('c4')];
   attachVoiceProblems(segments, [
-    turn('c1', 'alex', 190),
-    turn('c1', 'sam', 110),
-    turn('c2', 'alex', 185),
-    turn('c2', 'sam', 115),
-    turn('c4', 'alex', 180),
-    turn('c4', 'sam', 178),
+    turn('c1', 'alex', 180),
+    turn('c1', 'sam', 182),
+    turn('c4', 'alex', 178),
+    turn('c4', 'sam', 181),
   ]);
-  assert.deepEqual(segments[0].problems, []);
+  assert.equal(segments[0].problems.length, 1);
+  assert.match(segments[0].problems[0], /one voice/);
   assert.equal(segments[1].problems.length, 1);
-  assert.match(segments[1].problems[0], /never reaches Sam's register/);
 });
 
 test('attachVoiceProblems ignores a problem for an unknown unit', () => {

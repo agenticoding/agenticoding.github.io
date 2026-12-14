@@ -42,7 +42,7 @@ topic_: off-topic banter impairs retention (seductive-details effect). See noteb
 - **Never strict A/B/A/B monotony** across a long run: let one speaker hold the floor for 2–3 turns.
 - **Restate:** every beat ends with Sam summarising the takeaway in their own words.
 - **Overlap / interruption:** signalled in punctuation inside a chunk — `-` for an interruption,
-  `…` for trailing off. Keep overlap short (a few hundred ms) and keep both turns in the same chunk.
+  `…` for trailing off. Keep overlap short (a few hundred ms) and keep the interrupted turns adjacent.
 - **Separate turns are separate `turns[]` entries.** Do not put two speakers in one turn's text.
 
 ## Content rules
@@ -159,19 +159,18 @@ the author has not re-based). Every other violation — missing
 narration, uncovered section/figure/code, missing critical term, bad turn ids — is **fatal** to
 `audio:build`, `audio:verify` and `audio:dialogue:lint` alike.
 
-## Chunking (why turns are grouped during render)
+## Rendering units (one request per turn)
 
-Gemini TTS has no request stitching, and the alignment ASR takes inline audio (~20 MB), so a chunk is
-capped at **≤3500 chars** (`AUDIO_CONFIG.dialogue.maxChunkChars`). Turns are packed into chunks under
-that cap, never splitting a turn. One request per chunk keeps cross-turn prosody; the chapter is
-stitched from chunks. Verification runs per chunk (the render unit); per-turn
-marks come from the chunk's ASR word timestamps and are for highlighting only.
+OpenRouter TTS renders one voice per request, so every turn is its own render unit, capped at
+**≤3500 chars** (`AUDIO_CONFIG.dialogue.maxChunkChars`) so an over-long turn fails loudly. Turn
+boundaries are exact (each turn is one request), so marks need no ASR alignment; verification runs per
+turn.
 
 ## Workflow
 
 ```
 npm run audio:dialogue:source -- --chapter <id>   # canonical blocks + critical terms to author from
-npm run audio:dialogue:lint   -- --chapter <id>   # coverage + drift + chunk cap (hard fail)
+npm run audio:dialogue:lint   -- --chapter <id>   # coverage + drift + turn input cap (hard fail)
 npm run audio:build           -- --chapter <id> --dry-run
 npm run audio:build           -- --chapter <id>   # render → master → verify → encode
 ```

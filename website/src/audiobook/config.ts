@@ -49,16 +49,17 @@ export const GEMINI_VOICES: readonly string[] = [
 ];
 
 export const AUDIO_CONFIG = {
-  modelId: 'gemini-2.5-pro-preview-tts',
-  transcribeModelId: 'gemini-3.5-transcribe',
+  modelId: 'google/gemini-3.8-flash-tts',
+  transcribeModelId: 'microsoft/mai-transcribe-2.5',
   /** Role→voice binding: Alex (Kore, Firm) explains; Sam (Charon, Informative) questions. */
   speakers: {
     alex: 'Kore',
     sam: 'Charon',
   } as Record<SpeakerRole, string>,
   /**
-   * Transcribe takes inline audio (~20 MB per request), so a chunk must stay
-   * well under that: ~3500 chars ≈ 5 min of dialogue audio per request.
+   * OpenRouter TTS renders one request per turn; this caps one turn's input text
+   * so an over-long turn fails loudly instead of exceeding the model's
+   * per-request limit.
    */
   dialogue: { maxChunkChars: 3500 },
   /** Raw 24 kHz 16-bit mono PCM: no decode step, and the source for ffmpeg's resample. */

@@ -65,6 +65,7 @@ export function ruleFor(component: string): NodeRule | undefined {
   if (component === 'DiagramFrame') return { kind: 'frame' };
   const reason = SKIP[component];
   if (reason) return { kind: 'skip', reason };
+  // Prose wrapper: the children carry the meaning; it paints no figure.
   if (component === 'HomepageProse') return { kind: 'transparent' };
   if (NARRATE.has(component) || visualComponents().has(component))
     return { kind: 'narrate' };

@@ -3,15 +3,15 @@
  * verify, stitch, encode).
  *
  * Every stage needs the artifact layout and the cache reader, so both live
- * here; duplicating either would let the stages drift. The Gemini provider seam
- * (client, retry, WAV wrap, ASR) lives here too because render/dialogue TTS and
- * verify/dialogue ASR share it; the ffmpeg encoder stays in encode.mjs.
+ * here; duplicating either would let the stages drift. The OpenRouter provider
+ * seam (key resolution, HTTP, retry, WAV wrap, ASR) lives here too because
+ * render/dialogue TTS and verify/dialogue ASR share it; the ffmpeg encoder
+ * stays in encode.mjs.
  *
  * Provider-free helpers (PCM view, stdout shape) live in primitives.mjs so the
- * website unit tests can import them without this module's `@google/genai`.
+ * website unit tests can import them without this module's provider client.
  * Nothing here is imported by the website build.
  */
-import { GoogleGenAI } from '@google/genai';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -53,18 +53,59 @@ export function writeFile(file, data) {
 
 export const writeJson = (file, value) => writeFile(file, toCanonicalJson(value));
 
-/** TTS and ASR run locally with the operator's key; CI must never gain one (D7). */
-export function requireApiKey() {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error('GEMINI_API_KEY is not set — export it in your shell; CI has no credentials and never will');
-  return key;
+const OPENROUTER_BASE = 'https://openrouter.ai/api/v1';
+
+let cachedKey;
+/**
+ * The OpenRouter API key, resolved without ever writing it to disk or reading
+ * auth.json here: pi prints its stored credential itself (`pi auth print-api-key`),
+ * and a local OPENROUTER_API_KEY env simply wins when set. Resolved once per
+ * process — spawning `pi` per HTTP call is needlessly slow.
+ */
+export function resolveOpenRouterKey() {
+  if (cachedKey) return cachedKey;
+  const env = process.env.OPENROUTER_API_KEY;
+  if (env) {
+    cachedKey = env;
+    return cachedKey;
+  }
+  const resolved = spawnSync('pi', ['auth', 'print-api-key', '--provider', 'openrouter'], { encoding: 'utf8' });
+  const key = String(resolved.stdout ?? '').trim();
+  if (resolved.error || resolved.status !== 0 || !key) {
+    throw new Error('no OpenRouter key — set OPENROUTER_API_KEY or use pi (pi auth print-api-key --provider openrouter)');
+  }
+  cachedKey = key;
+  return cachedKey;
 }
 
-let client;
-/** One lazily-created Gemini client for every stage; the key is read once. */
-export function gemini() {
-  client ??= new GoogleGenAI({ apiKey: requireApiKey() });
-  return client;
+/** One OpenRouter request; non-2xx responses throw with the body's error message. */
+async function openRouter(path, body) {
+  const response = await fetch(`${OPENROUTER_BASE}${path}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${resolveOpenRouterKey()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const raw = Buffer.from(await response.arrayBuffer());
+  if (!response.ok) {
+    let message = `OpenRouter ${response.status}`;
+    try {
+      const { error } = JSON.parse(String(raw));
+      if (error?.message) message += `: ${error.message}`;
+    } catch { /* non-JSON error body */ }
+    throw Object.assign(new Error(message), { status: response.status });
+  }
+  return { response, raw };
+}
+
+/** OpenRouter call returning bytes (TTS audio); the caller reads Content-Type. */
+export async function openRouterBytes(path, body) {
+  return withRetry(() => openRouter(path, body));
+}
+
+/** OpenRouter call returning parsed JSON (ASR). */
+async function openRouterJson(path, body) {
+  const { raw } = await withRetry(() => openRouter(path, body));
+  return JSON.parse(String(raw));
 }
 
 /** 24 kHz 16-bit mono WAV wrapper: ASR rejects headerless PCM. */
@@ -86,20 +127,20 @@ export function pcmToWav(pcm) {
 }
 
 /**
- * gemini-3.5-transcribe over in-memory PCM. Word timestamps are opt-in because
- * requesting them degrades transcription accuracy: only the dialogue alignment
- * asks for them, so WER verification can never be silently weakened by them.
+ * ASR over in-memory PCM (WAV-wrapped), via OpenRouter's transcriptions endpoint.
+ * `keyterms` biases recognition toward the chapter's required terms (identifiers,
+ * version strings), which plain ASR otherwise mangles.
  */
-export async function transcribe(pcm, { wordTimestamp = false } = {}) {
-  const request = {
+export async function transcribe(pcm, { keyterms = [] } = {}) {
+  const body = {
     model: AUDIO_CONFIG.transcribeModelId,
-    contents: [{ parts: [{ inlineData: { mimeType: 'audio/wav', data: pcmToWav(pcm).toString('base64') } }] }],
-    ...(wordTimestamp ? { config: { audioTranscriptionConfig: { wordTimestamp: true } } } : {}),
+    input_audio: { data: pcmToWav(pcm).toString('base64'), format: 'wav' },
+    response_format: 'json',
   };
-  const response = await withRetry(() => gemini().models.generateContent(request));
-  const transcription = response.candidates?.[0]?.content?.parts?.[0]?.audioTranscription;
-  if (typeof transcription?.text !== 'string') throw new Error('transcribe returned no transcript');
-  return { text: transcription.text, words: transcription.words ?? [] };
+  if (keyterms.length) body.keyterms = keyterms;
+  const { text } = await openRouterJson('/audio/transcriptions', body);
+  if (typeof text !== 'string') throw new Error('transcribe returned no transcript');
+  return { text, words: [] };
 }
 
 /** 24 kHz 16-bit mono: byte length is an exact frame count, no ffprobe needed. */

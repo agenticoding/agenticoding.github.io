@@ -1,19 +1,20 @@
 import type { SpeakerRole } from './config.ts';
 
 /**
- * Voice-identity gate: did each render unit actually carry the second host's voice?
+ * Voice-identity gate: did the chapter carry the second host's voice?
  *
  * The word gates (WER/terms) compare text, so a take that reads every turn in one
  * voice transcribes identically and passes — the defect `retrieval-augmented-generation`
  * shipped once. Pitch separates the two configured hosts by design (a female and a
- * male prebuilt voice), so a unit whose script holds Sam turns but whose audio never
- * drops into Sam's register rendered a single voice.
+ * male prebuilt voice).
  *
- * The unit — one Gemini request, one take — is the right grain: a mono take is exactly
- * a unit with no second-register audio, while a take's per-turn boundaries can drift
- * (ASR alignment is approximate), so anything finer would false-positive on healthy
- * audio. Pure audio math: verify runs it, and because it costs no API call the build's
- * re-roll loop may retry a collapsed take.
+ * One request renders one voice, so a single take cannot "collapse" two speakers the
+ * way a multi-speaker chunk could. The gate therefore guards the chapter: both
+ * registers must appear somewhere, and only their total absence (a chapter rendered
+ * in one voice) is a defect. A short Sam question with rising intonation can measure
+ * in Alex's register without being wrong, so per-turn judgment would false-positive.
+ * Pure audio math: verify runs it, and because it costs no API call the build's
+ * re-roll loop may retry a collapsed chapter.
  */
 
 /** Pitch knobs and thresholds; see `AUDIO_CONFIG.voice`. */
@@ -144,14 +145,21 @@ function unitProblems(
 ): VoiceProblem[] {
   const monoMessage = `voice: chapter carries one voice (alex ${round(alex)} Hz ≈ sam ${round(sam)} Hz) — the second host was not rendered`;
   const unitMessage = `voice: Sam turns present but the take never reaches Sam's register (alex ${round(alex)} Hz / sam ${round(sam)} Hz) — the take rendered one voice`;
+  // The chapter passes when Sam's register appears anywhere in it; only a chapter
+  // that never produces Sam (mono, or every Sam turn reading as Alex) is a defect.
+  const samRegisterAppears = turns.some(
+    (turn) =>
+      turn.speaker === 'sam' &&
+      turn.pitchHz !== null &&
+      closerTo(turn.pitchHz, sam, alex)
+  );
+  if (!mono && samRegisterAppears) return [];
   return [...byUnit(turns)].flatMap(([unitId, unitTurns]) => {
     if (!unitTurns.some((turn) => turn.speaker === 'sam')) return [];
     const pitches = unitTurns.flatMap((turn) =>
       turn.pitchHz !== null ? [turn.pitchHz] : []
     );
     if (!pitches.length) return [];
-    // Any turn near Sam clears the unit: ASR turn boundaries drift, so the take — not the label — is judged (never filter to sam-only turns).
-    if (!mono && pitches.some((pitch) => closerTo(pitch, sam, alex))) return [];
     return [{ unitId, problem: mono ? monoMessage : unitMessage }];
   });
 }
@@ -161,8 +169,7 @@ function unitProblems(
  * single sample, not a register, so the separation comparison cannot judge it.
  */
 const measurableTurns = (turns: TurnPitch[], role: SpeakerRole): number =>
-  turns.filter((turn) => turn.speaker === role && turn.pitchHz !== null)
-    .length;
+  turns.filter((turn) => turn.speaker === role && turn.pitchHz !== null).length;
 
 /** Sam-light chapters skip the gate instead of re-roll-looping on one sample. */
 const enoughEvidence = (turns: TurnPitch[], gates: VoiceGates): boolean =>

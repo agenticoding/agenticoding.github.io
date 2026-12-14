@@ -40,7 +40,12 @@ const foldAsrOrthography = (text: string): string =>
   text
     .replace(/\bDr\.\s*/gi, 'doctor ')
     .replace(/\bno\s*\.js\b/gi, 'node.js')
-    .replace(/([\p{L}\p{N}])['’]s\b/giu, '$1');
+    .replace(/([\p{L}\p{N}])['’]s\b/giu, '$1')
+    // A spoken date is heard as one glued run ("2026 1208" or "2026-1214") and the gate needs its split tokens.
+    .replace(/\b(read|red)\s+(\d{4})\s+(\d{2})(\d{2})\b/gi, '$1 $2 $3 $4')
+    .replace(/\b(read|red)\s+(\d{4})[-–](\d{2})(\d{2})\b/gi, '$1 $2 $3 $4')
+    // "Design2Code" is spoken "design to code"; the term matcher needs the glued form.
+    .replace(/\bdesign\s+to\s+code\b/gi, 'design2code');
 
 /**
  * Term matching uses the shared normalization plus the ASR-orthography fold.

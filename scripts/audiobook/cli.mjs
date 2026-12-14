@@ -6,7 +6,7 @@
  * `audio/dialogue/<id>.json`. One arg parser and one code path serves one chapter
  * or all of them; `--all` isolates failures per chapter so a single bad document
  * cannot stop the run. Everything here is human-triggered: `--list`, `--lint` and
- * `--source` need no credentials, TTS/verify require GEMINI_API_KEY (D7).
+ * `--source` need no credentials, TTS/verify require an OpenRouter key (D7).
  */
 import { AUDIO_CONFIG, assertRenderConfig } from '../../website/src/audiobook/config.ts';
 import { AUDIO_DOC_IDS, chapterMeta } from '../../website/src/audiobook/docs.ts';
@@ -18,7 +18,6 @@ import {
   docRedundancyProblems,
 } from '../../website/src/audiobook/dialogueLexical.ts';
 import {
-  chunkTurns,
   hardViolations,
   isDriftViolation,
   loadDialogue,
@@ -29,10 +28,10 @@ import {
   loadDialogueFile,
 } from '../../website/src/audiobook/dialogueTypes.ts';
 import { criticalTerms } from '../../website/src/audiobook/wer.ts';
-import { dialogueStream, chunkState, discardChunk, printDialoguePlan } from './dialogue.mjs';
+import { dialogueStream, segmentState, discardSegment, printDialoguePlan } from './dialogue.mjs';
 import { encodeChapter } from './encode.mjs';
 import { masterStream } from './master.mjs';
-import { CACHE_DIR, chapterMp3, exists, MANIFEST_FILE, readJsonIfExists, requireApiKey, seconds, table } from './report.mjs';
+import { CACHE_DIR, chapterMp3, exists, MANIFEST_FILE, readJsonIfExists, resolveOpenRouterKey, seconds, table } from './report.mjs';
 import { log, warn } from './primitives.mjs';
 import { printVerification, verifyChapter, verifyProblems } from './verify.mjs';
 
@@ -115,20 +114,20 @@ function listChapters(ids) {
 }
 
 /**
- * Render attempts per chapter. Gemini TTS has no seed, so a take can
+ * Render attempts per chapter. TTS has no seed, so a take can
  * non-deterministically mispronounce a word and fail the WER gate; re-rolling a
- * failed unit replaces the determinism the old provider's seed used to provide.
+ * failed unit re-renders it.
  */
 const MAX_RENDER_ATTEMPTS = 3;
 
-/** Unit ids the latest verification failed (dialogue chunk ids `cN`). */
+/** Unit ids the latest verification failed (segment ids). */
 const failingUnitIds = (report) =>
   new Set(report.segments.filter((segment) => segment.problems.length).map((segment) => segment.segmentId));
 
-/** Drops the cached takes of failed chunks so the next attempt re-renders only them. */
+/** Drops the cached takes of failed turns so the next attempt re-renders only them. */
 function discardUnits(script, ids) {
-  chunkTurns(script.segments, AUDIO_CONFIG.dialogue.maxChunkChars).forEach((turns, index) => {
-    if (ids.has(`c${index + 1}`)) discardChunk(turns);
+  script.segments.forEach((segment) => {
+    if (ids.has(segment.id)) discardSegment(segment);
   });
 }
 
@@ -169,8 +168,7 @@ async function build(script, options) {
  * accidentally spend money, so every miss is announced before it happens.
  */
 function announcePaidRenders(script) {
-  const chunks = chunkTurns(script.segments, AUDIO_CONFIG.dialogue.maxChunkChars);
-  const misses = chunks.filter((turns) => !chunkState(turns).hit).length;
+  const misses = script.segments.filter((segment) => !segmentState(segment).hit).length;
   if (misses) log('verify', `${script.chapterId}: ${misses} cache miss(es) → ${misses} paid TTS render(s)`);
 }
 
@@ -180,12 +178,13 @@ async function verifyOnly(script) {
   return problems;
 }
 
-/** Chunks over the API cap are a hard failure: an over-long request is malformed. */
-function chunkProblems(chunks) {
-  return chunks.flatMap((turns, index) => {
-    const chars = turns.reduce((sum, turn) => sum + turn.text.length, 0);
-    return chars > AUDIO_CONFIG.dialogue.maxChunkChars ? [`chunk c${index + 1}: ${chars} chars over the ${AUDIO_CONFIG.dialogue.maxChunkChars} cap`] : [];
-  });
+/** Turns over the per-request input cap are a hard failure: an over-long request is malformed. */
+function turnProblems(segments) {
+  return segments.flatMap((segment) =>
+    segment.text.length > AUDIO_CONFIG.dialogue.maxChunkChars
+      ? [`turn ${segment.id}: ${segment.text.length} chars over the ${AUDIO_CONFIG.dialogue.maxChunkChars} cap`]
+      : []
+  );
 }
 
 /** The dialogue library prefixes its violations with the chapter id; stage-local problems need it added. */
@@ -198,11 +197,11 @@ const withId = (id, problem) => (problem.startsWith(`${id}:`) ? problem : `${id}
  * text, never on lagging audio — while build/verify only warn on it.
  */
 function lintDialogue(id, loaded) {
-  const chunks = chunkTurns(loaded.script.segments, AUDIO_CONFIG.dialogue.maxChunkChars);
-  const problems = [...loaded.violations, ...chunkProblems(chunks)];
+  const segments = loaded.script.segments;
+  const problems = [...loaded.violations, ...turnProblems(segments)];
   loaded.warnings.forEach((warning) => warn('lint', `WARN  ${warning}`));
   dialogueBloatWarnings(chapterMeta(id), loadDialogueFile(id)).forEach((warning) => warn('lint', `WARN  ${warning}`));
-  log('lint', `${id}: ${problems.length} problem(s) across ${loaded.script.segments.length} turns in ${chunks.length} chunk(s)`);
+  log('lint', `${id}: ${problems.length} problem(s) across ${segments.length} turns`);
   // Problems are not echoed here: `main` prints every chapter problem once as `FAIL` lines.
   return problems.map((problem) => withId(id, problem));
 }
@@ -252,7 +251,7 @@ async function runAll(ids, options) {
 /** Fail once with one clear message, instead of once per chapter. */
 function preflight(options) {
   if (options.dryRun || options.command === 'lint') return; // the plan and lint need no key
-  requireApiKey();
+  resolveOpenRouterKey();
   if (options.command === 'build') assertRenderConfig();
 }
 

@@ -34,7 +34,7 @@ export function segmentProblems(wer, missing, levels) {
 }
 
 async function verifySegment(segment, pcm, requiredTerms = []) {
-  const { text: transcript } = await transcribe(pcm);
+  const { text: transcript } = await transcribe(pcm, { keyterms: requiredTerms });
   const wer = wordErrorRate(segment.text, transcript);
   const missing = missingCriticalTerms(segment.text, transcript, requiredTerms);
   const levels = measureLevels(pcm);

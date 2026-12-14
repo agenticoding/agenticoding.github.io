@@ -1,7 +1,8 @@
-# Audiobook audio pipeline — Gemini TTS runbook
+# Audiobook audio pipeline — OpenRouter TTS runbook
 
 Turns the book's Markdown/MDX into two-speaker narrated MP3s with per-segment timestamps, using
-**Gemini TTS** (`gemini-2.5-pro-preview-tts`) and **Gemini ASR** (`gemini-3.5-transcribe`).
+**Gemini TTS via OpenRouter** (`google/gemini-3.8-flash-tts`) and **Gemini ASR via OpenRouter**
+(`google/gemini-3.5-transcribe`).
 The shipped edition is dialogue-only: every chapter is a two-speaker conversation authored per
 `DIALOGUE_GUIDE.md`.
 
@@ -31,10 +32,11 @@ website build; it only writes files under `website/audio/` and `website/static/a
 
 - Node 24 (native `.ts` execution; the stages import `website/src/audiobook/*.ts` directly).
 - `ffmpeg` / `ffprobe` on `PATH`.
-- `GEMINI_API_KEY` in the environment for `--build` and `--verify`.
-  - The exported `GOOGLE_API_KEY` is **not** a valid Gemini key (it is a Custom Search key) — do not use it.
+- An OpenRouter key for `--build` and `--verify`, resolved by `report.mjs` in this order:
+  1. `OPENROUTER_API_KEY` environment variable, or
+  2. `pi auth print-api-key --provider openrouter` (pi's stored credential; never read from disk here).
   - Never commit the key, never add it to CI. `--list`, `--lint` and `--source` need no key.
-- `@google/genai` is installed under `scripts/` (the pipeline runs from `scripts/`).
+- Providers are reached over HTTPS with the Node `fetch` API — no SDK dependency.
 
 ## Commands
 
@@ -57,11 +59,12 @@ npm run audio:verify          -- (--chapter <id> | --all)
 `website/src/audiobook/config.ts` (`AUDIO_CONFIG`) holds every knob that changes rendered audio; the
 cache key is derived from it, so changing one value re-renders affected audio instead of mixing takes.
 
-- **Model** `gemini-2.5-pro-preview-tts`; **ASR** `gemini-3.5-transcribe`.
+- **Model** `google/gemini-3.8-flash-tts`; **ASR** `microsoft/mai-transcribe-2.5` (both via OpenRouter).
 - **Dialogue voices** `alex: Kore` (instructor), `sam: Charon` (senior engineer) — the historic host
   personas (voice *names*, from the 30 Gemini prebuilt voices — `assertRenderConfig` rejects anything
   else).
-- **Dialogue chunk cap** 3500 chars: the alignment ASR takes inline audio (~20 MB), so a chunk must fit.
+- **Per-turn input cap** 3500 chars: each turn is one TTS request, so an over-long turn fails loudly
+  instead of exceeding the model's per-request limit.
 - **Encode** 44.1 kHz mono 64 kbps MP3. Source PCM is raw 24 kHz/16-bit/mono.
 
 ### Gates (`AUDIO_CONFIG.gates`)
@@ -78,44 +81,43 @@ A chapter is only encoded when every gate passes; `--verify` re-checks cached au
 
 Loudness is a **window with a ceiling**, not a ± target: a fixed target and the true-peak ceiling are
 jointly unsatisfiable for this material, so the master holds a single scalar gain under both ceilings
-(`lufsMinDb`/`lufsMaxDb` in `config.ts`). WER comes from a fresh `gemini-3.5-transcribe` transcript,
-never forced alignment — alignment forces the known text onto the audio, so it can never reveal a
-substitution.
+(`lufsMinDb`/`lufsMaxDb` in `config.ts`). WER comes from a fresh `microsoft/mai-transcribe-2.5`
+transcript (biased with the unit's required terms via `keyterms`), never forced alignment — alignment
+forces the known text onto the audio, so it can never reveal a substitution. Term matching folds ASR
+orthography (glued dates, spoken identifiers) in `wer.ts`.
 
 ## Stages
 
-- **render**: one Gemini `generateContent` call per dialogue chunk, cached under the frozen key. Sends
-  the raw `Alex:`/`Sam:` transcript — turns joined by a blank line, labels from `roleLabel` — with
-  `multiSpeakerVoiceConfig`. There is no pace/delivery directive: the model's natural, energetic
-  delivery is preferred (a "measured/unhurried" instruction reads as sluggish). Audio arrives as base64
-  PCM in `inlineData`; `short`/`max_tokens` truncation is a hard error, never a cached "complete" take.
+- **render**: one OpenRouter `/audio/speech` call per turn, cached under the frozen per-turn key. Sends
+  the turn text with the voice its role is bound to (Kore/Charon); OpenRouter returns raw 24 kHz
+  16-bit mono PCM (sample rate/channels in `Content-Type`, validated). Turn boundaries are exact, so
+  no ASR alignment is needed. There is no pace/delivery directive: the model's natural, energetic
+  delivery is preferred (a "measured/unhurried" instruction reads as sluggish). Audio is the raw
+  response body; an empty or non-PCM response is a hard error, never a cached "complete" take.
 - **master**: raw TTS is hot (true peaks near 0 dBFS), so the chapter is normalized once — EBU R128
   measurement, then a single scalar `volume` gain held under both the true-peak ceiling and the book's
   loudness ceiling, each targeted half a dB under its gate. Chunk spans are byte offsets, so
   normalization must not change the length.
-- **verify**: per chunk, `transcribe` (no word timestamps) → WER + critical terms, plus
+- **verify**: per turn, `transcribe` (no word timestamps) → WER + critical terms, plus
   `ebur128`/`astats` loudness/peak/RMS; the chapter carries the integrated-loudness gate.
 - **encode**: `libmp3lame` → `static/audio/<id>.mp3` with ID3v2.3 chapters per heading section, then the
   manifest entry (`marks` = one per segment; the player resolves each anchor at runtime).
 
-Dialogue chapters additionally run `transcribe` **with** `wordTimestamp: true` during render, align the
-ASR words back onto the turn texts (`align.ts`), and cache the resulting turn boundaries so the chunk can
-be sliced into per-turn PCM for marks. Word timestamps degrade ASR accuracy, so the WER pass never asks
-for them.
+Each turn is its own request, so turn boundaries are exact (marks need no alignment); the WER pass never
+asks for word timestamps.
 
 ## Artifacts
 
 ```
 website/audio/dialogue/<id>.json    committed two-speaker script
 website/audio/.cache/<key>.pcm      gitignored raw PCM take
-website/audio/.cache/<key>.json     gitignored request (+ ASR words/boundaries for dialogue)
+website/audio/.cache/<key>.json     gitignored request (provenance)
 website/audio/.cache/report-<id>.json  gitignored verification report
 website/static/audio/<id>.mp3       published audio
 website/static/audio/manifest.json  published model/voices/loudness/marks per chapter
 ```
 
-PCM is written **last** so its presence marks the entry cached. A cache key covers the turns (speaker +
-text) + TTS model + ASR model + voices; an unchanged take is never paid for twice.
+PCM is written **last** so its presence marks the entry cached. A cache key covers one turn's text + TTS model + ASR model + voices; an unchanged take is never paid for twice.
 
 ## Dialogue scripts
 
@@ -125,10 +127,10 @@ rules are in `DIALOGUE_GUIDE.md`.
 
 ## Cost
 
-Gemini prices TTS audio output at 25 tokens/s of audio (≈90k tokens per audio-hour) and Pro has **no free
-tier**: roughly **$1.80 per audio-hour** for TTS, plus ASR at ~$0.003/min. `--dry-run` reports the
-not-cached character count before you spend anything. `--all` renders the whole book from scratch and
-runs for hours — verify a chapter first, then launch it deliberately.
+OpenRouter is pay-per-use. Gemini 3.8 Flash TTS bills $0.50/M input tokens and $9/M audio-output tokens;
+the ASR model measured ~$0.30 per audio-hour in smoke tests. `--dry-run` reports the not-cached character
+count before you spend anything. `--all` renders the whole book from scratch and runs for hours — verify
+a chapter first, then launch it deliberately.
 
 ## Known limitations
 

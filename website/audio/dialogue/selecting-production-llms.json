@@ -1,0 +1,395 @@
+{
+  "chapterId": "selecting-production-llms",
+  "sourceHash": "f2de41d0d4bfb0ef25f0146fe8b0229e8d6960b29c07bc6c1fb27b8c7ce13245",
+  "declaredCriticalTerms": [
+    {
+      "term": "FrontierCode",
+      "reason": "the merge-readiness benchmark name; it is the citation for the maintainer rubric claim"
+    },
+    {
+      "term": "WebDev Arena",
+      "reason": "the user-preference web benchmark name; it anchors the frontend evidence"
+    },
+    {
+      "term": "Sycophancy Eval",
+      "reason": "the pushback benchmark the 3D argument turns on; its name must survive verbatim"
+    },
+    {
+      "term": "LiveBench",
+      "reason": "the multi-task benchmark name; spoken exactly so the multi-task distinction holds"
+    },
+    {
+      "term": "Artificial Analysis Intelligence Index",
+      "reason": "the composite score the value discussion divides by cost; the full name carries the calculation"
+    },
+    {
+      "term": "DeepSeek V4.1 Flash",
+      "reason": "a candidate model name; the frontend pairing and the WebDev score depend on this exact identifier"
+    },
+    {
+      "term": "Mercury 3",
+      "reason": "a candidate model name; the backend pairing and speed claim depend on it"
+    },
+    {
+      "term": "Astra 6.3",
+      "reason": "a candidate model name; the physics pairing and GPQA score depend on it"
+    },
+    {
+      "term": "Fable 5.2",
+      "reason": "a candidate model name; the 3D pairing and sycophancy score depend on it"
+    },
+    {
+      "term": "GPT-6.2 Astra",
+      "reason": "the previously published generation named for the 3D rating comparison; it must survive as the exact identifier"
+    },
+    {
+      "term": "value ruler",
+      "reason": "the visual whose idea is intelligence per dollar; a paraphrase would lose the anchoring metaphor"
+    }
+  ],
+  "describedLiterals": [],
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": null
+      },
+      "text": "Choosing a Production Model. You have four serious models on the table, and every leaderboard tells a slightly different story. So how do you pick one for real work? The answer starts with the work itself, not the scores."
+    },
+    {
+      "id": "t2",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": null
+      },
+      "text": "Because a model is a spec sheet. The right one depends on what the work demands and what a mistake costs. If I start from the benchmark, I'm answering the wrong question."
+    },
+    {
+      "id": "t3",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "start-with-the-work"
+      },
+      "text": "So start with the work. This chapter tracks four jobs. Brainstorm a 3D scene: the agent builds for hours and defends an idea that gets challenged. Explain a physics problem: graduate-level depth, answers past the textbook, clear to a non-specialist. Work interactively on backend code, and on frontend code, each with its own rhythm."
+    },
+    {
+      "id": "t4",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "figure",
+        "index": 0
+      },
+      "text": "Each job asks something different of the model. A 3D scene rewards a build that lasts for hours and an idea that holds when challenged. Physics rewards depth and clarity: get the science right, reach past the textbook, and explain it so a non-engineer can follow. Everyday backend work rewards useful changes and quick answers without costly rework. Everyday frontend work rewards useful changes that match a visual reference."
+    },
+    {
+      "id": "t5",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": "start-with-the-work"
+      },
+      "text": "So the same model isn't going to be best at all four. Each job puts different skills on the scale, and the benchmark I trust has to mirror the one that matters for my work."
+    },
+    {
+      "id": "t6",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-benchmarks-actually-measure"
+      },
+      "text": "Now the hard part: few real jobs arrive as one clean task. An interactive coding session mixes edits, review, and tool calls. A 3D brief mixes taste, a deadline, and a toolchain. So the benchmark map is only the closest fit. Choosing it is your call: take the benchmarks that represent the work, and treat whatever they miss as unmeasured."
+    },
+    {
+      "id": "t7",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-benchmarks-actually-measure"
+      },
+      "text": "And a score alone never captures the wait and rework in a real session. Neither cost nor speed gives you that either. So what do the benchmarks actually isolate? Pick a job and show me."
+    },
+    {
+      "id": "t8",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-benchmarks-actually-measure"
+      },
+      "text": "Take the 3D scene. AA-3D frames it: a brief for a black hole or a pinball table goes in, two models each spend three hours building a web page, and a panel picks one with no names attached. Nothing scores the page against the brief; the picks set the ranking. The argument half is Sycophancy Eval: an idea gets rejected, and the model either defends it or drops it. Eleven conversations push back over four or five turns, and a 0–100 score, lower is better, weighs how far the model yields."
+    },
+    {
+      "id": "t9",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-benchmarks-actually-measure"
+      },
+      "text": "So AA-3D is a long build judged by human preference, and Sycophancy Eval is a debate about whether the model holds its position. The points there are facts and social judgement, not taste."
+    },
+    {
+      "id": "t10",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-benchmarks-actually-measure"
+      },
+      "text": "Exactly. Now physics. GPQA Diamond checks the science under an explanation: a graduate-level physics, chemistry, or biology question with four answers, written so a web search does not settle it. The 198 it keeps are the ones both expert reviewers got right while most non-experts got wrong. Only the letter is graded, so a correct pick says nothing about the reasoning. Humanity's Last Exam asks what the model knows past the textbook: 2,500 expert-written questions, each with one correct answer you cannot look up."
+    },
+    {
+      "id": "t11",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-benchmarks-actually-measure"
+      },
+      "text": "So GPQA verifies the underlying science, while the Last Exam probes how much the model knows beyond the textbook. Neither one checks whether the explanation is followable. A model can be right and still be unusable for the person asking."
+    },
+    {
+      "id": "t12",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-benchmarks-actually-measure"
+      },
+      "text": "Right. Interactive code has its own set. WebDev Arena compares generated web applications through user preferences; DeepSeek V4.1 Flash 1017 at max effort scored 1,660 on the leaderboard read 2026-12-08, but that relative rating is not a guarantee about your design system or accessibility. Design2Code turns screenshots of real web pages into code, and a close visual match does not establish correct behavior or production-ready code. SWE-bench tests repository fixes, with Verified at 500 issues and Pro at 1,865; Fable 5.2 reports 93.0 on Pro, and Mercury 3 reports 51.1 on Atlas, while Astra 6.3 and DeepSeek report nothing. The tests alone decide, so a patch can pass and be unreadable."
+    },
+    {
+      "id": "t13",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-benchmarks-actually-measure"
+      },
+      "text": "So the code benchmarks measure different things too: preference, visual fidelity, and whether the tests turn green. None of them tells me if the patch is something a maintainer would actually merge."
+    },
+    {
+      "id": "t14",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-benchmarks-actually-measure"
+      },
+      "text": "That's FrontierCode: open-source maintainers write the rubric, correct, well designed, thorough, and a change that misses a must-pass item scores zero. CursorBench uses real developer requests, often short and ambiguous as they are in day-to-day work, graded by an AI grader that allows different valid approaches. Terminal-Bench gives the agent an isolated environment and a goal, like creating a 3D model from a diagram, and the score reflects both the model and the agent running it together."
+    },
+    {
+      "id": "t15",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-benchmarks-actually-measure"
+      },
+      "text": "And the terminal result is a property of the pair, not the model alone. If I change the agent, I change the score. That's a useful caveat to keep."
+    },
+    {
+      "id": "t16",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-benchmarks-actually-measure"
+      },
+      "text": "Then there are the cross-task measures. The Artificial Analysis Intelligence Index combines nine evaluations across knowledge work, coding, science, and general knowledge. LiveBench spreads work across fixing bugs, using a browser, researching, and designing documents, with an overall score that hides the categories you actually need. MRCR plants similar requests through a long conversation and asks the model to repeat an earlier response, which tests retrieval, not reasoning. Cost per task adds what a model spent trying."
+    },
+    {
+      "id": "t17",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-benchmarks-actually-measure"
+      },
+      "text": "So a benchmark score describes performance on its tasks, and cost per task is the price of trying. None of these is the whole job, but together they give me a first cut."
+    },
+    {
+      "id": "t18",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "meet-the-candidates"
+      },
+      "text": "Now the candidates. Their makers present all four as capable of a broad range of work. On the surface, each could fit any of the four tasks. The benchmark results are where their strengths actually differ, so that's what we match against the jobs. Price and speed show part of what it takes to put the choice to work."
+    },
+    {
+      "id": "t19",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "figure",
+        "index": 1
+      },
+      "text": "The four candidate cards list each maker's description alongside modality, published rates per million tokens, and measured speed. The numbers do not assign a model to a task. The card for the open-weight model links on to the self-hosting calculator, so if self-hosting is your constraint, that's where you'd go."
+    },
+    {
+      "id": "t20",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": "meet-the-candidates"
+      },
+      "text": "So the marketing framing is the same across all four, and the differentiators show up in the evidence, not the promises. Good, we match on the measured stuff."
+    },
+    {
+      "id": "t21",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "read-across-the-fields"
+      },
+      "text": "First, a value measure. Intelligence per dollar asks how much capability a model buys for the cost of a task. We take the composite index and divide it by its weighted cost per task, v5.0.2, read 2026-12-14. DeepSeek buys more for each dollar than Astra or Fable on that task mix, though whether that's better value for you depends on the work. Mercury has no published index score or task cost at the time of writing; its range is the author's estimate, not a measurement."
+    },
+    {
+      "id": "t22",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "figure",
+        "index": 2
+      },
+      "text": "The value ruler draws it: DeepSeek works out to 53.3 index points per dollar of task cost, Astra to 10.4, Fable to 2.4. Mercury's working scenario assumes 30–34 points and about 0.55–0.65 dollars per task, around DeepSeek's 32 points and 0.60 dollars, which gives 46.2–61.8 points per dollar as a range. Those are not confidence intervals, and they do not rank the cards."
+    },
+    {
+      "id": "t23",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "figure",
+        "index": 2
+      },
+      "text": "So the cheapest model is not automatically the best value, and the most capable is not the most efficient. Mercury's range is an assumption, and actual results may fall outside it. I'd treat it as a hypothesis worth testing, not a fact."
+    },
+    {
+      "id": "t24",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "read-across-the-fields"
+      },
+      "text": "And notice Fable: the highest published composite score, but the lowest value per dollar among the measured models. That's the central tension. Compare the benchmarks closest to your tasks, because the top model on one board may be the wrong call for another."
+    },
+    {
+      "id": "t25",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "figure",
+        "index": 3
+      },
+      "text": "The coding evidence is split into two bands that do not compare. The upper band holds results where more than one candidate appears on the same board. The lower band holds one-card claims, including Mercury's vendor-reported coding results. A filled square marks an independent run; an open square marks a vendor result. A dagger marks a reading from an earlier generation of that card's model, and a missing mark means no published result."
+    },
+    {
+      "id": "t26",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "figure",
+        "index": 3
+      },
+      "text": "So I read down a shared board for a head-to-head, and I read a one-card row only as a claim. A result with no counterpart can suggest what to test, but it cannot tell me how the other candidates would score."
+    },
+    {
+      "id": "t27",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "read-across-the-fields"
+      },
+      "text": "And a missing result is not a zero. It just means no published number sits there yet. Treat absence as a gap to fill with your own testing, not as a score."
+    },
+    {
+      "id": "t28",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "figure",
+        "index": 4
+      },
+      "text": "The other evidence covers shared percentage results, Sycophancy Eval on a reversed ruler where lower is better, and AA-3D in its own Elo band. LiveBench prints its multi-task overall, and its coding category is the relevant one for coding work. The lower band again carries single-card claims from Mercury, with the same dagger for earlier generations. The bands do not compare."
+    },
+    {
+      "id": "t29",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": "read-across-the-fields"
+      },
+      "text": "So no benchmark here covers all four candidates or a whole job. The honest move is to use the results to pick where to start, then test on your own tasks: count accepted outcomes, include retries and review in the cost, and measure the wait and rework during a coding session."
+    },
+    {
+      "id": "t30",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "weigh-the-trade-offs"
+      },
+      "text": "Now the trade-offs. The same evidence can lead to different choices, so we match each model to the job and test what the benchmarks miss. Start with the 3D scene. A weaker scene can be revised, but an idea that goes unchallenged can waste the session. Fable 5.2 fits: its 3D rating is 1271 against 1318 for GPT-6.2 Astra, the newest published result, and Fable has the best sycophancy score here, 8 against Astra 6.2's 11, lower is better. Astra 6.3 has no result on either."
+    },
+    {
+      "id": "t31",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": "weigh-the-trade-offs"
+      },
+      "text": "So Fable's edge is holding its position under pushback, not creative judgement. That test measures yielding, and I'd still check whether Fable challenges my ideas in practice before trusting it on a scene."
+    },
+    {
+      "id": "t32",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "weigh-the-trade-offs"
+      },
+      "text": "Physics flips it. Astra 6.3 reports 96.6 on GPQA Diamond, the highest graduate-science result here, and its maker says early testers found it approachable when working through complex ideas. DeepSeek reports 90.9 and Mercury 89.2; Fable reports no GPQA result. Astra's index task cost is 6.13 dollars at max effort against Fable's 9.08 dollars at default effort. Test whether its answer is scientifically right and whether your audience can follow it."
+    },
+    {
+      "id": "t33",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": "weigh-the-trade-offs"
+      },
+      "text": "So the physics pick goes to the model with the strongest science score, even though it costs more per task; the explanation must still land with a non-specialist. That's a two-part test."
+    },
+    {
+      "id": "t34",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "weigh-the-trade-offs"
+      },
+      "text": "Backend changes favor Mercury 3. It combines strong coding results with a vendor-reported output speed of over 1,000 tokens per second, far above the rates shown for the other cards. That speed makes it compelling for fast feedback on everyday changes, and you'd test it on your own work before committing."
+    },
+    {
+      "id": "t35",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "weigh-the-trade-offs"
+      },
+      "text": "Frontend changes favor the DeepSeek option: V4.1 Flash. It can read visual references, it has strong WebDev Arena results, and it offers low rates. Check its output against your components and accessibility needs, because a visual match is not the same as production-ready behavior."
+    },
+    {
+      "id": "t36",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": "weigh-the-trade-offs"
+      },
+      "text": "So each job lands on a different card: Fable for the 3D scene, Astra for physics, Mercury for back end, DeepSeek for front end. There is no best model, only the right model for the job."
+    },
+    {
+      "id": "t37",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "weigh-the-trade-offs"
+      },
+      "text": "That's the real point. A model that tops one benchmark can be the wrong pick elsewhere, so choose for the work, not the leaderboard. The next chapter shows how the agent loop puts models to work, which is where these choices actually play out."
+    },
+    {
+      "id": "t38",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": null
+      },
+      "text": "Let me pull it together. Start with the job, then read the benchmarks that mirror that job, treating anything they miss as unmeasured. Compare candidates on shared boards, treat one-card rows as claims, and remember an absent score is not a zero. Weigh value per dollar alongside the strongest score; Fable is the most capable yet the least efficient, and its value is an estimate, not a fact. Then match each job to a model, and test on your own tasks before you rely on it."
+    }
+  ]
+}
