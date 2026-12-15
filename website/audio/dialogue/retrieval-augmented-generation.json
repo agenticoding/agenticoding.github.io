@@ -45,7 +45,7 @@
         "kind": "heading",
         "id": null
       },
-      "text": "Retrieval-Augmented Generation. The whole chapter turns on one thing: hand the finding to a cheap worker, and let the expensive model only think. A sub-agent does it, RAG does it with an index, deep research does it on a loop — one idea, pushed further each time."
+      "text": "The whole chapter turns on one thing: hand the finding to a cheap worker, and let the expensive model only think. That's retrieval-augmented generation — a sub-agent does it, RAG does it with an index, deep research does it on a loop; one idea, pushed further each time."
     },
     {
       "id": "t2",

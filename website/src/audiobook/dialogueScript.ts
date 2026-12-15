@@ -8,7 +8,10 @@ import { contentDice } from './redundancy.ts';
 import type { NarrationScript, Segment } from './schemas.ts';
 import { sha256, toCanonicalJson } from './serialize.ts';
 import { normalizeForWer } from './wer.ts';
-import { dialogueCoverageProblems, validateDialogue } from './dialogueCoverage.ts';
+import {
+  dialogueCoverageProblems,
+  validateDialogue,
+} from './dialogueCoverage.ts';
 import {
   dialogueLexicalRedundancyProblems,
   dialogueRedundancyProblems,
@@ -208,13 +211,17 @@ export const hardViolations = (violations: string[]): string[] =>
  */
 export function loadDialogue(
   id: string
-): { script: NarrationScript; violations: string[]; warnings: string[] } | null {
+): {
+  script: NarrationScript;
+  violations: string[];
+  warnings: string[];
+} | null {
   const data = loadDialogueFile(id);
   if (!data) return null;
   const meta = chapterMeta(id);
   const violations = [
     ...meta.violations,
-    ...validateDialogue(id, data),
+    ...validateDialogue(id, data, meta.title),
     ...dialogueCoverageProblems(id, meta, data),
     ...dialogueDeixisProblems(id, data),
     ...dialogueDrawnLabelProblems(id, meta, data),

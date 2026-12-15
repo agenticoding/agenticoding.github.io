@@ -62,6 +62,63 @@ test('validateDialogue accepts a well-formed script', () => {
   assert.deepEqual(problems, []);
 });
 
+test('validateDialogue flags a turn that opens by restating the chapter title', () => {
+  const problems = validateDialogue(
+    'demo',
+    dialogue([
+      {
+        id: 't1',
+        speaker: 'alex',
+        text: 'Choosing a Production Model. You have four serious models on the table.',
+        anchor: { kind: 'heading', id: null },
+      },
+    ]),
+    'Choosing a Production Model'
+  );
+  assert.ok(
+    problems.some((problem) => problem.includes('opens with the chapter title'))
+  );
+});
+
+test('validateDialogue allows a turn that merely starts with the title words as a subject', () => {
+  const problems = validateDialogue(
+    'demo',
+    dialogue([
+      {
+        id: 't1',
+        speaker: 'alex',
+        text: 'Context files are markdown documents injected before your input.',
+        anchor: { kind: 'heading', id: null },
+      },
+    ]),
+    'Context Files'
+  );
+  assert.ok(
+    !problems.some((problem) =>
+      problem.includes('opens with the chapter title')
+    )
+  );
+});
+
+test('validateDialogue skips the title check when no title is passed', () => {
+  const problems = validateDialogue(
+    'demo',
+    dialogue([
+      {
+        id: 't1',
+        speaker: 'alex',
+        text: 'Choosing a Production Model. You have four serious models.',
+        anchor: { kind: 'heading', id: null },
+      },
+    ])
+  );
+  assert.ok(
+    !problems.some((problem) =>
+      problem.includes('opens with the chapter title')
+    )
+  );
+});
+
 const metaOf = (blocks: Block[]): ChapterMeta => ({
   title: 'Demo',
   headings: [
@@ -240,9 +297,7 @@ test('a semantic flag absent from the source can never be a describedLiteral', (
   const problems = dialogueCoverageProblems(
     'demo',
     literalMeta(),
-    literalData([
-      { term: '--dry-run', reason: 'trying to hide a new flag' },
-    ])
+    literalData([{ term: '--dry-run', reason: 'trying to hide a new flag' }])
   );
   assert.ok(
     problems.some((problem) =>
@@ -258,9 +313,7 @@ test('a plain source word can never be a describedLiteral, only a critical term 
   const data: DialogueFile = {
     chapterId: 'demo',
     sourceHash: 'x'.repeat(64),
-    describedLiterals: [
-      { term: 'strawberry', reason: 'the named example' },
-    ],
+    describedLiterals: [{ term: 'strawberry', reason: 'the named example' }],
     turns: [
       {
         id: 't1',
@@ -362,14 +415,16 @@ test('a declared plain word passes once spoken verbatim', () => {
     "Counting r's in strawberry proves nothing.",
     STRAWBERRY
   );
-  assert.deepEqual(dialogueCoverageProblems('demo', strawberryMeta(), data), []);
+  assert.deepEqual(
+    dialogueCoverageProblems('demo', strawberryMeta(), data),
+    []
+  );
 });
 
 test('a declared word needs a non-empty reason', () => {
-  const data = strawberryData(
-    "Counting r's in strawberry proves nothing.",
-    [{ term: 'strawberry', reason: '  ' }]
-  );
+  const data = strawberryData("Counting r's in strawberry proves nothing.", [
+    { term: 'strawberry', reason: '  ' },
+  ]);
   const problems = dialogueCoverageProblems('demo', strawberryMeta(), data);
   assert.ok(
     problems.some((problem) => problem.includes('needs a non-empty reason'))
@@ -377,10 +432,9 @@ test('a declared word needs a non-empty reason', () => {
 });
 
 test('a declared word that is absent from the source is rejected', () => {
-  const data = strawberryData(
-    "Counting r's in strawberry proves nothing.",
-    [{ term: 'pineapple', reason: 'not in the source' }]
-  );
+  const data = strawberryData("Counting r's in strawberry proves nothing.", [
+    { term: 'pineapple', reason: 'not in the source' },
+  ]);
   const problems = dialogueCoverageProblems('demo', strawberryMeta(), data);
   assert.ok(
     problems.some((problem) =>
@@ -443,6 +497,10 @@ test('every committed dialogue file uses only known top-level keys', () => {
   assert.ok(files.length > 0);
   for (const name of files) {
     const data = JSON.parse(readFileSync(new URL(name, dir), 'utf8'));
-    assert.deepEqual(unknownDialogueKeys(data), [], `${name} has an unknown top-level key`);
+    assert.deepEqual(
+      unknownDialogueKeys(data),
+      [],
+      `${name} has an unknown top-level key`
+    );
   }
 });

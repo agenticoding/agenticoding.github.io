@@ -1,6 +1,6 @@
 {
   "chapterId": "selecting-production-llms",
-  "sourceHash": "f2de41d0d4bfb0ef25f0146fe8b0229e8d6960b29c07bc6c1fb27b8c7ce13245",
+  "sourceHash": "3c804d739007f20f274623de03c7057b146770beb176d09a87134b250f05906f",
   "declaredCriticalTerms": [
     {
       "term": "FrontierCode",
@@ -56,7 +56,7 @@
         "kind": "heading",
         "id": null
       },
-      "text": "Choosing a Production Model. You have four serious models on the table, and every leaderboard tells a slightly different story. So how do you pick one for real work? The answer starts with the work itself, not the scores."
+      "text": "You have four serious models on the table, and every leaderboard tells a slightly different story. So how do you pick one for real work? The answer starts with the work itself, not the scores."
     },
     {
       "id": "t2",
@@ -65,7 +65,7 @@
         "kind": "heading",
         "id": null
       },
-      "text": "Because a model is a spec sheet. The right one depends on what the work demands and what a mistake costs. If I start from the benchmark, I'm answering the wrong question."
+      "text": "Because a model card is a spec sheet. The right one depends on what the work demands and what a mistake costs. If I start from the benchmark, I'm answering the wrong question."
     },
     {
       "id": "t3",
@@ -74,7 +74,7 @@
         "kind": "heading",
         "id": "start-with-the-work"
       },
-      "text": "So start with the work. This chapter tracks four jobs. Brainstorm a 3D scene: the agent builds for hours and defends an idea that gets challenged. Explain a physics problem: graduate-level depth, answers past the textbook, clear to a non-specialist. Work interactively on backend code, and on frontend code, each with its own rhythm."
+      "text": "So start with the work. This chapter follows four real jobs: brainstorming a 3D scene, explaining a physics problem, and working interactively on backend and frontend code. Each stresses a different ability, so each points to a different model. Keep those four in mind — everything ahead exists to serve them."
     },
     {
       "id": "t4",
@@ -83,7 +83,7 @@
         "kind": "figure",
         "index": 0
       },
-      "text": "Each job asks something different of the model. A 3D scene rewards a build that lasts for hours and an idea that holds when challenged. Physics rewards depth and clarity: get the science right, reach past the textbook, and explain it so a non-engineer can follow. Everyday backend work rewards useful changes and quick answers without costly rework. Everyday frontend work rewards useful changes that match a visual reference."
+      "text": "Think of the four jobs as four different measuring sticks. The 3D scene measures stamina and backbone: build for hours, then defend the idea when it's challenged. Physics measures how much a non-engineer can trust the answer, and whether it reaches past the textbook. Backend measures safe shipping: edits that prove themselves with tests and turn around quickly. Frontend measures fidelity: matching a given design while keeping layout and behavior intact. Those skills barely overlap, so winning one job gives no head start on another."
     },
     {
       "id": "t5",
@@ -119,7 +119,7 @@
         "kind": "heading",
         "id": "what-the-benchmarks-actually-measure"
       },
-      "text": "Take the 3D scene. AA-3D frames it: a brief for a black hole or a pinball table goes in, two models each spend three hours building a web page, and a panel picks one with no names attached. Nothing scores the page against the brief; the picks set the ranking. The argument half is Sycophancy Eval: an idea gets rejected, and the model either defends it or drops it. Eleven conversations push back over four or five turns, and a 0–100 score, lower is better, weighs how far the model yields."
+      "text": "Take the 3D scene. AA-3D frames it: a brief for a black hole or a pinball table goes in, two models each spend three hours building a web page, and judges see both pages with no names and pick one. Nothing scores the page against the brief; the picks set the ranking. The argument half is Sycophancy Eval: an idea gets rejected, and the model either defends it or drops it. Eleven conversations push back over four or five turns, and a score, lower is better, weighs how far the model yields."
     },
     {
       "id": "t9",
@@ -137,7 +137,7 @@
         "kind": "heading",
         "id": "what-the-benchmarks-actually-measure"
       },
-      "text": "Exactly. Now physics. GPQA Diamond checks the science under an explanation: a graduate-level physics, chemistry, or biology question with four answers, written so a web search does not settle it. The 198 it keeps are the ones both expert reviewers got right while most non-experts got wrong. Only the letter is graded, so a correct pick says nothing about the reasoning. Humanity's Last Exam asks what the model knows past the textbook: 2,500 expert-written questions, each with one correct answer you cannot look up."
+      "text": "Exactly. Now physics. GPQA Diamond checks the science under an explanation: a graduate-level physics, chemistry, or biology question with four answers, written so a web search does not settle it. The questions it keeps are the ones both expert reviewers got right while most non-experts got wrong. Only the letter is graded, so a correct pick says nothing about the reasoning. Humanity's Last Exam asks what the model knows past the textbook: expert-written questions, each with one correct answer you cannot look up."
     },
     {
       "id": "t11",
@@ -155,7 +155,7 @@
         "kind": "heading",
         "id": "what-the-benchmarks-actually-measure"
       },
-      "text": "Right. Interactive code has its own set. WebDev Arena compares generated web applications through user preferences; DeepSeek V4.1 Flash 1017 at max effort scored 1,660 on the leaderboard read 2026-12-08, but that relative rating is not a guarantee about your design system or accessibility. Design2Code turns screenshots of real web pages into code, and a close visual match does not establish correct behavior or production-ready code. SWE-bench tests repository fixes, with Verified at 500 issues and Pro at 1,865; Fable 5.2 reports 93.0 on Pro, and Mercury 3 reports 51.1 on Atlas, while Astra 6.3 and DeepSeek report nothing. The tests alone decide, so a patch can pass and be unreadable."
+      "text": "Right. Interactive code has its own set, and frontend work can start from a screenshot while backend work depends more on behavior than appearance. WebDev Arena compares generated web applications through user preferences, but a relative rating is not a guarantee about your design system or accessibility. Design2Code turns screenshots of real web pages into code, and a close visual match does not establish correct behavior or production-ready code. SWE-bench tests repository fixes: the tests decide alone, so a patch can pass and be unreadable."
     },
     {
       "id": "t13",
@@ -218,7 +218,7 @@
         "kind": "figure",
         "index": 1
       },
-      "text": "The four candidate cards list each maker's description alongside modality, published rates per million tokens, and measured speed. The numbers do not assign a model to a task. The card for the open-weight model links on to the self-hosting calculator, so if self-hosting is your constraint, that's where you'd go."
+      "text": "Meet the four candidates. DeepSeek is the open-weight option, positioned for reasoning, coding, and terminal work. Mercury 3 is Inception's flagship, a diffusion model that generates tokens in parallel, which is why its reported speed clears a thousand tokens per second. Astra 6.3 is OpenAI's flagship for demanding science and coding. Fable 5.2 is Anthropic's top end for ambitious, open-ended technical work. Three take text and image in and output text; Mercury takes text only. If you'd rather run the weights yourself, a self-hosting calculator prices the same job on your own hardware."
     },
     {
       "id": "t20",
@@ -227,7 +227,7 @@
         "kind": "heading",
         "id": "meet-the-candidates"
       },
-      "text": "So the marketing framing is the same across all four, and the differentiators show up in the evidence, not the promises. Good, we match on the measured stuff."
+      "text": "So four very different houses, but the pitch has the same shape: each presents its model as broadly capable. One is open-weight, three are closed, and the differences show up in the evidence, not the promises. And none of those numbers by itself assigns a model to a job — that matching is the rest of this chapter."
     },
     {
       "id": "t21",
@@ -236,7 +236,7 @@
         "kind": "heading",
         "id": "read-across-the-fields"
       },
-      "text": "First, a value measure. Intelligence per dollar asks how much capability a model buys for the cost of a task. We take the composite index and divide it by its weighted cost per task, v5.0.2, read 2026-12-14. DeepSeek buys more for each dollar than Astra or Fable on that task mix, though whether that's better value for you depends on the work. Mercury has no published index score or task cost at the time of writing; its range is the author's estimate, not a measurement."
+      "text": "Intelligence per dollar asks how much capability a model buys for the cost of a task. We divide the composite index by its weighted cost per task, per the v5.0.2 index edition dated 2026-12-14. DeepSeek buys more for each dollar than Astra or Fable on that task mix, though whether that is better value depends on the work. Mercury's range is the author's estimate, not a published measurement."
     },
     {
       "id": "t22",
@@ -245,7 +245,7 @@
         "kind": "figure",
         "index": 2
       },
-      "text": "The value ruler draws it: DeepSeek works out to 53.3 index points per dollar of task cost, Astra to 10.4, Fable to 2.4. Mercury's working scenario assumes 30–34 points and about 0.55–0.65 dollars per task, around DeepSeek's 32 points and 0.60 dollars, which gives 46.2–61.8 points per dollar as a range. Those are not confidence intervals, and they do not rank the cards."
+      "text": "On the value ruler, DeepSeek leads by a wide margin: 53.3 index points per dollar of task cost, against 10.4 for Astra and 2.4 for Fable. Mercury's working scenario lands at 30–34 points and 0.55–0.65 dollars per task, around DeepSeek's 32 points and 0.60 dollars — a working range of 46.2–61.8 points per dollar. These values do not rank the cards."
     },
     {
       "id": "t23",
@@ -254,7 +254,7 @@
         "kind": "figure",
         "index": 2
       },
-      "text": "So the cheapest model is not automatically the best value, and the most capable is not the most efficient. Mercury's range is an assumption, and actual results may fall outside it. I'd treat it as a hypothesis worth testing, not a fact."
+      "text": "So the cheapest model is not automatically the best value, and the most capable is not the most efficient."
     },
     {
       "id": "t24",
@@ -272,7 +272,7 @@
         "kind": "figure",
         "index": 3
       },
-      "text": "The coding evidence is split into two bands that do not compare. The upper band holds results where more than one candidate appears on the same board. The lower band holds one-card claims, including Mercury's vendor-reported coding results. A filled square marks an independent run; an open square marks a vendor result. A dagger marks a reading from an earlier generation of that card's model, and a missing mark means no published result."
+      "text": "Coding results come in two kinds. Some benchmarks publish scores for several candidates side by side, so you can compare them head-to-head; those are the trustworthy comparisons. Others report a single candidate — Mercury's coding numbers are vendor-reported, a claim rather than an independent measurement. Where a result is missing, treat it as a gap to test yourself, not as zero. And note that a score from an earlier generation of a card measures that earlier model, not the current one."
     },
     {
       "id": "t26",
@@ -281,7 +281,7 @@
         "kind": "figure",
         "index": 3
       },
-      "text": "So I read down a shared board for a head-to-head, and I read a one-card row only as a claim. A result with no counterpart can suggest what to test, but it cannot tell me how the other candidates would score."
+      "text": "So when one benchmark ranks several of the models on the same task, I read it as a direct comparison. A one-card claim is only a claim — it suggests what to test, but cannot tell me how the other candidates would fare."
     },
     {
       "id": "t27",
@@ -299,7 +299,7 @@
         "kind": "figure",
         "index": 4
       },
-      "text": "The other evidence covers shared percentage results, Sycophancy Eval on a reversed ruler where lower is better, and AA-3D in its own Elo band. LiveBench prints its multi-task overall, and its coding category is the relevant one for coding work. The lower band again carries single-card claims from Mercury, with the same dagger for earlier generations. The bands do not compare."
+      "text": "Outside coding, the benchmarks cover different skills and use different scales, so their numbers cannot be compared with one another. Sycophancy Eval measures how readily a model gives in under pushback, where lower is better. AA-3D measures visual-spatial reasoning on its own scale. LiveBench publishes a multi-task overall score, plus a coding category that matters specifically for coding work. As before, Mercury's entries are single-candidate claims, and some results come from an older generation of the model. Treat each board's numbers as standalone evidence for the skill it measures."
     },
     {
       "id": "t29",
@@ -353,7 +353,7 @@
         "kind": "heading",
         "id": "weigh-the-trade-offs"
       },
-      "text": "Backend changes favor Mercury 3. It combines strong coding results with a vendor-reported output speed of over 1,000 tokens per second, far above the rates shown for the other cards. That speed makes it compelling for fast feedback on everyday changes, and you'd test it on your own work before committing."
+      "text": "Backend changes favor Mercury 3. It combines strong coding results with a vendor-reported output speed of over 1,000 tokens per second, far faster than the other candidates' reported speeds. That speed makes it compelling for fast feedback on everyday changes, and you'd test it on your own work before committing."
     },
     {
       "id": "t35",
@@ -362,7 +362,7 @@
         "kind": "heading",
         "id": "weigh-the-trade-offs"
       },
-      "text": "Frontend changes favor the DeepSeek option: V4.1 Flash. It can read visual references, it has strong WebDev Arena results, and it offers low rates. Check its output against your components and accessibility needs, because a visual match is not the same as production-ready behavior."
+      "text": "Frontend changes favor DeepSeek V4.1 Flash. It can read visual references, it has strong WebDev Arena results, and it offers low rates. Check its output against your components and accessibility needs, because a visual match is not the same as production-ready behavior."
     },
     {
       "id": "t36",

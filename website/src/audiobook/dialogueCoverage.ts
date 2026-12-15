@@ -4,7 +4,25 @@ import type { Block } from './extract.ts';
 import type { DialogueFile } from './dialogueTypes.ts';
 import { criticalTerms, missingCriticalTerms, normalizeForWer } from './wer.ts';
 
-export function validateDialogue(id: string, data: DialogueFile): string[] {
+const escapeRegExp = (value: string): string =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** A turn that opens by stating the chapter title as its own spoken hook. */
+const spokenTitleHook = (text: string, title: string): boolean => {
+  const tokens = normalizeForWer(title).split(' ').filter(Boolean);
+  if (!tokens.length) return false;
+  const pattern = new RegExp(
+    `^\\s*${tokens.map(escapeRegExp).join("[\\s\\-\u2013\u2014'’]+")}([.,;:!?…\u2013\u2014]|$)`,
+    'i'
+  );
+  return pattern.test(text);
+};
+
+export function validateDialogue(
+  id: string,
+  data: DialogueFile,
+  title?: string
+): string[] {
   const problems: string[] = [];
   const roles = new Set<string>(Object.keys(AUDIO_CONFIG.speakers));
   if (data.chapterId !== id)
@@ -17,6 +35,10 @@ export function validateDialogue(id: string, data: DialogueFile): string[] {
     if (!turn.text?.trim()) problems.push(`${where}: empty text`);
     if (!roles.has(turn.speaker))
       problems.push(`${where}: unknown speaker "${turn.speaker}"`);
+    if (title && spokenTitleHook(turn.text, title))
+      problems.push(
+        `${where}: opens with the chapter title — the episode already speaks it in its opening segment`
+      );
   });
   return problems;
 }

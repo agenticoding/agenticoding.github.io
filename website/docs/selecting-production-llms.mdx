@@ -20,7 +20,7 @@ A model card is a spec sheet. The right model depends on what the work demands a
   kicker="Model selection"
   title="What each job requires of the model"
   size="wide"
-  narration="Four jobs, and each asks something different of the model. A 3D scene rewards a build that lasts for hours and an idea that holds when challenged. Physics rewards graduate-level depth, answers past the textbook, and an explanation a non-specialist can use. Everyday backend work rewards useful changes and quick answers without costly rework. Everyday frontend work rewards useful changes that match a visual reference."
+  narration="Each job asks a different skill. The 3D scene wants a builder who keeps going for hours and defends the idea when it is challenged. Physics wants science a non-specialist can trust, carried beyond the textbook. Backend wants safe, fast changes that prove themselves with tests. Frontend wants a close match to a given design without breaking layout or behavior."
   caption={
     <>
       The four tiles are four jobs. A benchmark measures its own tasks, not the
@@ -46,7 +46,7 @@ Few real jobs arrive as one clean task: an interactive coding session mixes edit
 - [<InlineEmojiImage asset={EMOJI.chat} size={20} /> **Sycophancy Eval**](https://sycoeval.com) covers the argument half: an idea gets rejected,
   and the model either defends it or drops it. Eleven conversations push back
   over four or five turns — a denied fact, claimed authority, invented sources —
-  and a 0–100 score, lower is better, weighs how far the model yields. The
+  and a score, lower is better, weighs how far the model yields. The
   points are facts and social judgement, not taste.
 
 **Explain a physics problem.** A useful explanation has to be scientifically right, reach past the textbook, and stay followable for a non-engineer.
@@ -54,19 +54,18 @@ Few real jobs arrive as one clean task: an interactive coding session mixes edit
 - [<InlineEmojiImage asset={EMOJI.gem} size={20} /> **GPQA Diamond**](https://arxiv.org/abs/2311.12022) checks the
   science under an explanation: a graduate-level physics, chemistry, or biology
   question with four answers, written so a web search does not settle it. The
-  198 it keeps are questions both expert reviewers got right and most
+  questions it keeps are ones both expert reviewers got right and most
   non-experts got wrong. Only the letter is graded, so a correct pick says
   nothing about the reasoning.
-- [<InlineEmojiImage asset={EMOJI.brain} size={20} /> **Humanity's Last Exam**](https://lastexam.ai) asks what the model knows past the textbook: 2,500 expert-written questions
-  over a hundred subjects, each with one correct answer you cannot look up. A
+- [<InlineEmojiImage asset={EMOJI.brain} size={20} /> **Humanity's Last Exam**](https://lastexam.ai) asks what the model knows past the textbook: expert-written questions
+  across many subjects, each with one correct answer you cannot look up. A
   judge marks each response right or wrong. It reads the answer alone, so an
   explanation nobody can follow still scores.
 
 **Work interactively on frontend and backend code.** The agent has to make useful changes in an existing codebase, work through tools, and respond quickly enough to keep the engineer moving. Frontend work can also require interpreting a screenshot and matching its design.
 
 - [<InlineEmojiImage asset={EMOJI.magnify} size={20} /> **WebDev Arena**](https://arena.ai/leaderboard/code/webdev) compares generated web
-  applications through user preferences. DeepSeek V4.1 Flash 1017 at max effort
-  scored 1,660 on the leaderboard read 2026-12-08. This relative rating is not a
+  applications through user preferences. This relative rating is not a
   guarantee that its code fits your design system, works accessibly, or is
   maintainable.
 - [<InlineEmojiImage asset={EMOJI.package} size={20} /> **Design2Code**](https://arxiv.org/abs/2403.03163) asks multimodal models to
@@ -77,11 +76,8 @@ Few real jobs arrive as one clean task: an interactive coding session mixes edit
 - [<InlineEmojiImage asset={EMOJI.bug} size={20} /> **SWE-bench**](https://www.swebench.com) tests
   repository fixes: an issue from a repository goes in, a patch comes out, and
   the tests the fix should turn green must pass while the rest stay green.
-  Verified is 500 of those issues checked by hand; Pro is 1,865 across public
-  and private code. The fix that closed the issue is never compared; the tests
-  alone decide, so a patch can pass and be unreadable. On the cards here, Fable
-  5.2 reports 93.0 on Pro and Mercury 3 reports 51.1 on Atlas; Astra 6.3 and
-  DeepSeek V4.1 Flash report no SWE-bench result.
+  The fix that closed the issue is never compared; the tests
+  alone decide, so a patch can pass and be unreadable.
 - [<InlineEmojiImage asset={EMOJI.tools} size={20} /> **FrontierCode**](https://cognition.com/blog/frontier-code-2.0) asks whether
   a maintainer would merge it: open-source maintainers write the rubric —
   correct, well designed, thorough — and a change that misses a must-pass item
@@ -91,9 +87,7 @@ Few real jobs arrive as one clean task: an interactive coding session mixes edit
   coding agents real requests that developers made in Cursor, in the codebases
   where the work happened. The requests are often short and ambiguous, as they
   are in day-to-day work. An AI grader assesses each solution, allowing for
-  different valid approaches. The board also
-  reports average cost per task, calculated from the tokens each model used and
-  their published rates.
+  different valid approaches.
 - [<InlineEmojiImage asset={EMOJI.server} size={20} /> **Terminal-Bench**](https://www.tbench.ai/?version=4.1) tests what an agent
   can get done through a terminal. Each task gives it an isolated environment
   and a goal, such as creating a 3D model from a diagram. The agent runs
@@ -105,8 +99,7 @@ Few real jobs arrive as one clean task: an interactive coding session mixes edit
 - [<InlineEmojiImage asset={EMOJI.brain} size={20} /> **Artificial Analysis Intelligence Index**](https://artificialanalysis.ai/leaderboards/models) combines scores from nine evaluations across knowledge
   work, coding, science, and general knowledge. Its cost per task
   accounts for the tokens used and
-  weights the evaluations. Dividing the index score by that cost gives one
-  measure of intelligence per dollar; it reflects this mix of tasks, not
+  weights the evaluations; it reflects this mix of tasks, not
   necessarily yours.
 - [<InlineEmojiImage asset={EMOJI.cardIndex} size={20} /> **LiveBench**](https://livebench.ai) tests models across different kinds of
   work: fixing bugs, using a browser, researching a question, and designing
@@ -131,7 +124,7 @@ Their makers present all four as capable of a broad range of work.
   kicker="Model selection"
   title="The candidates, in their makers' words"
   size="wide"
-  narration="Four candidate cards show their makers' descriptions alongside modality, published rates per million tokens, and measured speed. The numbers do not assign a model to a task. The open-weight card links on to the self-hosting calculator."
+  narration="Four makers each put forward one model. DeepSeek V4.1 Flash is the open-weight option, built for reasoning, coding, and terminal tasks. Mercury 3 is Inception's flagship, a diffusion model that generates tokens in parallel. Astra 6.3 is OpenAI's flagship for demanding science and coding work. Fable 5.2 is Anthropic's top offering for ambitious, open-ended technical work. Three take text and image as input; Mercury takes text. For self-hosting, a calculator prices the same job on hardware you run."
   caption="Four models to consider for the tasks above. † Maker claim."
 >
   <ModelCandidateBoard />

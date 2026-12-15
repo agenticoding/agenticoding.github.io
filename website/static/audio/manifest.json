@@ -376,16 +376,16 @@
         "alex": "Kore",
         "sam": "Charon"
       },
-      "narrationHash": "f10f5ba7707ce20e4a0f6d55a37693426ec06fa6968a904554638cb10bd98602",
-      "durationMs": 688470,
+      "narrationHash": "98dc672fb202a00f497bb67db77bcaa6b1f2b7a4c29672d3e3ce2e972ff58b82",
+      "durationMs": 685360,
       "sampleRate": 44100,
       "bitrateKbps": 64,
-      "lufs": -21.4,
+      "lufs": -20.9,
       "truePeakDb": -3.5,
       "marks": [
         {
           "startMs": 0,
-          "endMs": 2140,
+          "endMs": 1880,
           "segmentId": "t0",
           "label": "Effective Context",
           "anchor": {
@@ -395,8 +395,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 2140,
-          "endMs": 22120,
+          "startMs": 1880,
+          "endMs": 20180,
           "segmentId": "t1",
           "label": "alex",
           "anchor": {
@@ -406,8 +406,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 22120,
-          "endMs": 35300,
+          "startMs": 20180,
+          "endMs": 33240,
           "segmentId": "t2",
           "label": "sam",
           "anchor": {
@@ -417,8 +417,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 35300,
-          "endMs": 52450,
+          "startMs": 33240,
+          "endMs": 49700,
           "segmentId": "t3",
           "label": "alex",
           "anchor": {
@@ -428,8 +428,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 52450,
-          "endMs": 80240,
+          "startMs": 49700,
+          "endMs": 77270,
           "segmentId": "t4",
           "label": "alex",
           "anchor": {
@@ -439,8 +439,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 80240,
-          "endMs": 101340,
+          "startMs": 77270,
+          "endMs": 95020,
           "segmentId": "t5",
           "label": "alex",
           "anchor": {
@@ -450,8 +450,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 101340,
-          "endMs": 113490,
+          "startMs": 95020,
+          "endMs": 107720,
           "segmentId": "t6",
           "label": "sam",
           "anchor": {
@@ -461,8 +461,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 113490,
-          "endMs": 130190,
+          "startMs": 107720,
+          "endMs": 125180,
           "segmentId": "t7",
           "label": "alex",
           "anchor": {
@@ -472,8 +472,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 130190,
-          "endMs": 166350,
+          "startMs": 125180,
+          "endMs": 160520,
           "segmentId": "t8",
           "label": "alex",
           "anchor": {
@@ -483,8 +483,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 166350,
-          "endMs": 213970,
+          "startMs": 160520,
+          "endMs": 207940,
           "segmentId": "t9",
           "label": "alex",
           "anchor": {
@@ -494,8 +494,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 213970,
-          "endMs": 229980,
+          "startMs": 207940,
+          "endMs": 224400,
           "segmentId": "t10",
           "label": "sam",
           "anchor": {
@@ -505,8 +505,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 229980,
-          "endMs": 252920,
+          "startMs": 224400,
+          "endMs": 249020,
           "segmentId": "t11",
           "label": "alex",
           "anchor": {
@@ -516,8 +516,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 252920,
-          "endMs": 286220,
+          "startMs": 249020,
+          "endMs": 281460,
           "segmentId": "t12",
           "label": "alex",
           "anchor": {
@@ -527,8 +527,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 286220,
-          "endMs": 298270,
+          "startMs": 281460,
+          "endMs": 293000,
           "segmentId": "t13",
           "label": "sam",
           "anchor": {
@@ -538,8 +538,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 298270,
-          "endMs": 335050,
+          "startMs": 293000,
+          "endMs": 330420,
           "segmentId": "t14",
           "label": "alex",
           "anchor": {
@@ -549,8 +549,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 335050,
-          "endMs": 347370,
+          "startMs": 330420,
+          "endMs": 343080,
           "segmentId": "t15",
           "label": "sam",
           "anchor": {
@@ -560,8 +560,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 347370,
-          "endMs": 372410,
+          "startMs": 343080,
+          "endMs": 367680,
           "segmentId": "t16",
           "label": "alex",
           "anchor": {
@@ -571,8 +571,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 372410,
-          "endMs": 399950,
+          "startMs": 367680,
+          "endMs": 393860,
           "segmentId": "t17",
           "label": "alex",
           "anchor": {
@@ -582,8 +582,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 399950,
-          "endMs": 413970,
+          "startMs": 393860,
+          "endMs": 407280,
           "segmentId": "t18",
           "label": "sam",
           "anchor": {
@@ -593,8 +593,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 413970,
-          "endMs": 452680,
+          "startMs": 407280,
+          "endMs": 447720,
           "segmentId": "t19",
           "label": "alex",
           "anchor": {
@@ -604,8 +604,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 452680,
-          "endMs": 481060,
+          "startMs": 447720,
+          "endMs": 477430,
           "segmentId": "t20",
           "label": "alex",
           "anchor": {
@@ -615,8 +615,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 481060,
-          "endMs": 493480,
+          "startMs": 477430,
+          "endMs": 490610,
           "segmentId": "t21",
           "label": "sam",
           "anchor": {
@@ -626,8 +626,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 493480,
-          "endMs": 517580,
+          "startMs": 490610,
+          "endMs": 515310,
           "segmentId": "t22",
           "label": "alex",
           "anchor": {
@@ -637,8 +637,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 517580,
-          "endMs": 542780,
+          "startMs": 515310,
+          "endMs": 541450,
           "segmentId": "t23",
           "label": "alex",
           "anchor": {
@@ -648,8 +648,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 542780,
-          "endMs": 602580,
+          "startMs": 541450,
+          "endMs": 601300,
           "segmentId": "t24",
           "label": "alex",
           "anchor": {
@@ -659,8 +659,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 602580,
-          "endMs": 614340,
+          "startMs": 601300,
+          "endMs": 613240,
           "segmentId": "t25",
           "label": "sam",
           "anchor": {
@@ -670,8 +670,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 614340,
-          "endMs": 651360,
+          "startMs": 613240,
+          "endMs": 647380,
           "segmentId": "t26",
           "label": "alex",
           "anchor": {
@@ -681,8 +681,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 651360,
-          "endMs": 688470,
+          "startMs": 647380,
+          "endMs": 685360,
           "segmentId": "t27",
           "label": "sam",
           "anchor": {
@@ -1562,16 +1562,16 @@
         "alex": "Kore",
         "sam": "Charon"
       },
-      "narrationHash": "cee0024e7916c40e0fc047debb4fda4393ce17a3cea140bc72cbe64fe46d64d7",
-      "durationMs": 546610,
+      "narrationHash": "c979ffb311e52a447a344a786d36e98c3371c226a7419f689979c98f87b4dcc7",
+      "durationMs": 553800,
       "sampleRate": 44100,
       "bitrateKbps": 64,
-      "lufs": -20.7,
+      "lufs": -21.4,
       "truePeakDb": -3.5,
       "marks": [
         {
           "startMs": 0,
-          "endMs": 1970,
+          "endMs": 2500,
           "segmentId": "t0",
           "label": "Why LLMs Fail",
           "anchor": {
@@ -1581,8 +1581,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 1970,
-          "endMs": 18310,
+          "startMs": 2500,
+          "endMs": 15840,
           "segmentId": "t1",
           "label": "alex",
           "anchor": {
@@ -1592,8 +1592,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 18310,
-          "endMs": 29020,
+          "startMs": 15840,
+          "endMs": 26460,
           "segmentId": "t2",
           "label": "sam",
           "anchor": {
@@ -1603,8 +1603,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 29020,
-          "endMs": 45040,
+          "startMs": 26460,
+          "endMs": 41680,
           "segmentId": "t3",
           "label": "alex",
           "anchor": {
@@ -1614,8 +1614,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 45040,
-          "endMs": 74150,
+          "startMs": 41680,
+          "endMs": 68680,
           "segmentId": "t4",
           "label": "alex",
           "anchor": {
@@ -1625,8 +1625,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 74150,
-          "endMs": 83680,
+          "startMs": 68680,
+          "endMs": 78460,
           "segmentId": "t5",
           "label": "sam",
           "anchor": {
@@ -1636,8 +1636,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 83680,
-          "endMs": 114420,
+          "startMs": 78460,
+          "endMs": 110560,
           "segmentId": "t6",
           "label": "alex",
           "anchor": {
@@ -1647,8 +1647,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 114420,
-          "endMs": 129920,
+          "startMs": 110560,
+          "endMs": 126660,
           "segmentId": "t7",
           "label": "sam",
           "anchor": {
@@ -1658,8 +1658,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 129920,
-          "endMs": 148660,
+          "startMs": 126660,
+          "endMs": 144560,
           "segmentId": "t8",
           "label": "alex",
           "anchor": {
@@ -1669,8 +1669,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 148660,
-          "endMs": 171920,
+          "startMs": 144560,
+          "endMs": 170830,
           "segmentId": "t9",
           "label": "alex",
           "anchor": {
@@ -1680,8 +1680,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 171920,
-          "endMs": 181940,
+          "startMs": 170830,
+          "endMs": 181310,
           "segmentId": "t10",
           "label": "sam",
           "anchor": {
@@ -1691,8 +1691,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 181940,
-          "endMs": 205440,
+          "startMs": 181310,
+          "endMs": 204430,
           "segmentId": "t11",
           "label": "alex",
           "anchor": {
@@ -1702,8 +1702,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 205440,
-          "endMs": 216570,
+          "startMs": 204430,
+          "endMs": 216730,
           "segmentId": "t12",
           "label": "sam",
           "anchor": {
@@ -1713,8 +1713,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 216570,
-          "endMs": 246790,
+          "startMs": 216730,
+          "endMs": 247910,
           "segmentId": "t13",
           "label": "alex",
           "anchor": {
@@ -1724,8 +1724,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 246790,
-          "endMs": 257590,
+          "startMs": 247910,
+          "endMs": 259860,
           "segmentId": "t14",
           "label": "sam",
           "anchor": {
@@ -1735,8 +1735,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 257590,
-          "endMs": 282490,
+          "startMs": 259860,
+          "endMs": 285000,
           "segmentId": "t15",
           "label": "alex",
           "anchor": {
@@ -1746,8 +1746,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 282490,
-          "endMs": 298390,
+          "startMs": 285000,
+          "endMs": 301940,
           "segmentId": "t16",
           "label": "sam",
           "anchor": {
@@ -1757,8 +1757,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 298390,
-          "endMs": 329630,
+          "startMs": 301940,
+          "endMs": 335800,
           "segmentId": "t17",
           "label": "alex",
           "anchor": {
@@ -1768,8 +1768,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 329630,
-          "endMs": 338290,
+          "startMs": 335800,
+          "endMs": 344610,
           "segmentId": "t18",
           "label": "sam",
           "anchor": {
@@ -1779,8 +1779,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 338290,
-          "endMs": 371970,
+          "startMs": 344610,
+          "endMs": 377740,
           "segmentId": "t19",
           "label": "alex",
           "anchor": {
@@ -1790,8 +1790,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 371970,
-          "endMs": 381060,
+          "startMs": 377740,
+          "endMs": 386960,
           "segmentId": "t20",
           "label": "sam",
           "anchor": {
@@ -1801,8 +1801,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 381060,
-          "endMs": 395240,
+          "startMs": 386960,
+          "endMs": 401010,
           "segmentId": "t21",
           "label": "alex",
           "anchor": {
@@ -1812,8 +1812,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 395240,
-          "endMs": 402980,
+          "startMs": 401010,
+          "endMs": 408630,
           "segmentId": "t22",
           "label": "sam",
           "anchor": {
@@ -1823,8 +1823,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 402980,
-          "endMs": 436590,
+          "startMs": 408630,
+          "endMs": 443580,
           "segmentId": "t23",
           "label": "alex",
           "anchor": {
@@ -1834,8 +1834,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 436590,
-          "endMs": 451450,
+          "startMs": 443580,
+          "endMs": 456590,
           "segmentId": "t24",
           "label": "sam",
           "anchor": {
@@ -1845,8 +1845,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 451450,
-          "endMs": 473430,
+          "startMs": 456590,
+          "endMs": 478600,
           "segmentId": "t25",
           "label": "alex",
           "anchor": {
@@ -1856,8 +1856,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 473430,
-          "endMs": 499100,
+          "startMs": 478600,
+          "endMs": 505420,
           "segmentId": "t26",
           "label": "alex",
           "anchor": {
@@ -1867,8 +1867,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 499100,
-          "endMs": 505120,
+          "startMs": 505420,
+          "endMs": 512320,
           "segmentId": "t27",
           "label": "sam",
           "anchor": {
@@ -1878,8 +1878,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 505120,
-          "endMs": 517340,
+          "startMs": 512320,
+          "endMs": 524620,
           "segmentId": "t28",
           "label": "alex",
           "anchor": {
@@ -1889,8 +1889,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 517340,
-          "endMs": 546610,
+          "startMs": 524620,
+          "endMs": 553800,
           "segmentId": "t29",
           "label": "sam",
           "anchor": {
@@ -1908,16 +1908,16 @@
         "alex": "Kore",
         "sam": "Charon"
       },
-      "narrationHash": "588df171889640b944ba61ec5294131d53008ff73acebb66359226233ecf8321",
-      "durationMs": 558310,
+      "narrationHash": "269eb89bcb93e9dcadbf99d43b890defa0d99cb94b8450884284760ce88fe0f6",
+      "durationMs": 547640,
       "sampleRate": 44100,
       "bitrateKbps": 64,
-      "lufs": -21.8,
+      "lufs": -21.7,
       "truePeakDb": -3.5,
       "marks": [
         {
           "startMs": 0,
-          "endMs": 1830,
+          "endMs": 2230,
           "segmentId": "t0",
           "label": "Training and Post-Training",
           "anchor": {
@@ -1927,8 +1927,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 1830,
-          "endMs": 21290,
+          "startMs": 2230,
+          "endMs": 19080,
           "segmentId": "t1",
           "label": "alex",
           "anchor": {
@@ -1938,8 +1938,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 21290,
-          "endMs": 35380,
+          "startMs": 19080,
+          "endMs": 34380,
           "segmentId": "t2",
           "label": "sam",
           "anchor": {
@@ -1949,8 +1949,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 35380,
-          "endMs": 44440,
+          "startMs": 34380,
+          "endMs": 43310,
           "segmentId": "t3",
           "label": "alex",
           "anchor": {
@@ -1960,8 +1960,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 44440,
-          "endMs": 70190,
+          "startMs": 43310,
+          "endMs": 69610,
           "segmentId": "t4",
           "label": "alex",
           "anchor": {
@@ -1971,8 +1971,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 70190,
-          "endMs": 85570,
+          "startMs": 69610,
+          "endMs": 83970,
           "segmentId": "t5",
           "label": "sam",
           "anchor": {
@@ -1982,8 +1982,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 85570,
-          "endMs": 102430,
+          "startMs": 83970,
+          "endMs": 100390,
           "segmentId": "t6",
           "label": "alex",
           "anchor": {
@@ -1993,8 +1993,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 102430,
-          "endMs": 125600,
+          "startMs": 100390,
+          "endMs": 122810,
           "segmentId": "t7",
           "label": "alex",
           "anchor": {
@@ -2005,8 +2005,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 125600,
-          "endMs": 134860,
+          "startMs": 122810,
+          "endMs": 133110,
           "segmentId": "t8",
           "label": "sam",
           "anchor": {
@@ -2016,8 +2016,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 134860,
-          "endMs": 166600,
+          "startMs": 133110,
+          "endMs": 164850,
           "segmentId": "t9",
           "label": "alex",
           "anchor": {
@@ -2027,8 +2027,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 166600,
-          "endMs": 176620,
+          "startMs": 164850,
+          "endMs": 176230,
           "segmentId": "t10",
           "label": "sam",
           "anchor": {
@@ -2038,8 +2038,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 176620,
-          "endMs": 204640,
+          "startMs": 176230,
+          "endMs": 202160,
           "segmentId": "t11",
           "label": "alex",
           "anchor": {
@@ -2049,8 +2049,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 204640,
-          "endMs": 218540,
+          "startMs": 202160,
+          "endMs": 215970,
           "segmentId": "t12",
           "label": "sam",
           "anchor": {
@@ -2060,8 +2060,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 218540,
-          "endMs": 235690,
+          "startMs": 215970,
+          "endMs": 233370,
           "segmentId": "t13",
           "label": "alex",
           "anchor": {
@@ -2071,8 +2071,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 235690,
-          "endMs": 268030,
+          "startMs": 233370,
+          "endMs": 262810,
           "segmentId": "t14",
           "label": "alex",
           "anchor": {
@@ -2082,8 +2082,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 268030,
-          "endMs": 274750,
+          "startMs": 262810,
+          "endMs": 271220,
           "segmentId": "t15",
           "label": "sam",
           "anchor": {
@@ -2093,8 +2093,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 274750,
-          "endMs": 290330,
+          "startMs": 271220,
+          "endMs": 288760,
           "segmentId": "t16",
           "label": "alex",
           "anchor": {
@@ -2104,8 +2104,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 290330,
-          "endMs": 308230,
+          "startMs": 288760,
+          "endMs": 304100,
           "segmentId": "t17",
           "label": "alex",
           "anchor": {
@@ -2115,8 +2115,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 308230,
-          "endMs": 320300,
+          "startMs": 304100,
+          "endMs": 316640,
           "segmentId": "t18",
           "label": "sam",
           "anchor": {
@@ -2126,8 +2126,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 320300,
-          "endMs": 338340,
+          "startMs": 316640,
+          "endMs": 334990,
           "segmentId": "t19",
           "label": "alex",
           "anchor": {
@@ -2137,8 +2137,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 338340,
-          "endMs": 345980,
+          "startMs": 334990,
+          "endMs": 342750,
           "segmentId": "t20",
           "label": "sam",
           "anchor": {
@@ -2148,8 +2148,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 345980,
-          "endMs": 361240,
+          "startMs": 342750,
+          "endMs": 357810,
           "segmentId": "t21",
           "label": "alex",
           "anchor": {
@@ -2159,8 +2159,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 361240,
-          "endMs": 371940,
+          "startMs": 357810,
+          "endMs": 367470,
           "segmentId": "t22",
           "label": "sam",
           "anchor": {
@@ -2170,8 +2170,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 371940,
-          "endMs": 387960,
+          "startMs": 367470,
+          "endMs": 382460,
           "segmentId": "t23",
           "label": "alex",
           "anchor": {
@@ -2181,8 +2181,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 387960,
-          "endMs": 414420,
+          "startMs": 382460,
+          "endMs": 405850,
           "segmentId": "t24",
           "label": "alex",
           "anchor": {
@@ -2192,8 +2192,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 414420,
-          "endMs": 427400,
+          "startMs": 405850,
+          "endMs": 418230,
           "segmentId": "t25",
           "label": "sam",
           "anchor": {
@@ -2203,8 +2203,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 427400,
-          "endMs": 450180,
+          "startMs": 418230,
+          "endMs": 440370,
           "segmentId": "t26",
           "label": "alex",
           "anchor": {
@@ -2214,8 +2214,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 450180,
-          "endMs": 474140,
+          "startMs": 440370,
+          "endMs": 465110,
           "segmentId": "t27",
           "label": "alex",
           "anchor": {
@@ -2225,8 +2225,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 474140,
-          "endMs": 487280,
+          "startMs": 465110,
+          "endMs": 476200,
           "segmentId": "t28",
           "label": "sam",
           "anchor": {
@@ -2236,8 +2236,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 487280,
-          "endMs": 501090,
+          "startMs": 476200,
+          "endMs": 491260,
           "segmentId": "t29",
           "label": "alex",
           "anchor": {
@@ -2247,8 +2247,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 501090,
-          "endMs": 510110,
+          "startMs": 491260,
+          "endMs": 502240,
           "segmentId": "t30",
           "label": "sam",
           "anchor": {
@@ -2258,8 +2258,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 510110,
-          "endMs": 525490,
+          "startMs": 502240,
+          "endMs": 517740,
           "segmentId": "t31",
           "label": "alex",
           "anchor": {
@@ -2269,8 +2269,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 525490,
-          "endMs": 558310,
+          "startMs": 517740,
+          "endMs": 547640,
           "segmentId": "t32",
           "label": "sam",
           "anchor": {
@@ -2546,16 +2546,16 @@
         "alex": "Kore",
         "sam": "Charon"
       },
-      "narrationHash": "a4221fb0f5aa2fa340878efd033d66ce80e68be485aa2f05041d080a2580c434",
-      "durationMs": 721590,
+      "narrationHash": "4fff78735d92076bd8beb72ce2437974c5164fc25445aa628b7eef9532a3b60f",
+      "durationMs": 720380,
       "sampleRate": 44100,
       "bitrateKbps": 64,
-      "lufs": -22.1,
+      "lufs": -21.7,
       "truePeakDb": -3.5,
       "marks": [
         {
           "startMs": 0,
-          "endMs": 2610,
+          "endMs": 2460,
           "segmentId": "t0",
           "label": "Retrieval-Augmented Generation",
           "anchor": {
@@ -2565,8 +2565,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 2610,
-          "endMs": 21670,
+          "startMs": 2460,
+          "endMs": 20620,
           "segmentId": "t1",
           "label": "alex",
           "anchor": {
@@ -2576,8 +2576,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 21670,
-          "endMs": 66970,
+          "startMs": 20620,
+          "endMs": 66560,
           "segmentId": "t2",
           "label": "alex",
           "anchor": {
@@ -2587,8 +2587,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 66970,
-          "endMs": 76270,
+          "startMs": 66560,
+          "endMs": 75200,
           "segmentId": "t3",
           "label": "sam",
           "anchor": {
@@ -2598,8 +2598,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 76270,
-          "endMs": 92130,
+          "startMs": 75200,
+          "endMs": 89350,
           "segmentId": "t4",
           "label": "alex",
           "anchor": {
@@ -2609,8 +2609,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 92130,
-          "endMs": 103910,
+          "startMs": 89350,
+          "endMs": 101490,
           "segmentId": "t5",
           "label": "sam",
           "anchor": {
@@ -2620,8 +2620,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 103910,
-          "endMs": 133090,
+          "startMs": 101490,
+          "endMs": 131830,
           "segmentId": "t6",
           "label": "alex",
           "anchor": {
@@ -2631,8 +2631,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 133090,
-          "endMs": 148290,
+          "startMs": 131830,
+          "endMs": 147090,
           "segmentId": "t7",
           "label": "sam",
           "anchor": {
@@ -2642,8 +2642,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 148290,
-          "endMs": 172030,
+          "startMs": 147090,
+          "endMs": 169110,
           "segmentId": "t8",
           "label": "alex",
           "anchor": {
@@ -2653,8 +2653,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 172030,
-          "endMs": 196910,
+          "startMs": 169110,
+          "endMs": 193500,
           "segmentId": "t9",
           "label": "alex",
           "anchor": {
@@ -2664,8 +2664,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 196910,
-          "endMs": 207490,
+          "startMs": 193500,
+          "endMs": 203510,
           "segmentId": "t10",
           "label": "sam",
           "anchor": {
@@ -2675,8 +2675,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 207490,
-          "endMs": 232030,
+          "startMs": 203510,
+          "endMs": 227100,
           "segmentId": "t11",
           "label": "alex",
           "anchor": {
@@ -2686,8 +2686,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 232030,
-          "endMs": 256010,
+          "startMs": 227100,
+          "endMs": 250640,
           "segmentId": "t12",
           "label": "alex",
           "anchor": {
@@ -2697,8 +2697,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 256010,
-          "endMs": 267330,
+          "startMs": 250640,
+          "endMs": 261470,
           "segmentId": "t13",
           "label": "sam",
           "anchor": {
@@ -2708,8 +2708,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 267330,
-          "endMs": 305710,
+          "startMs": 261470,
+          "endMs": 300440,
           "segmentId": "t14",
           "label": "alex",
           "anchor": {
@@ -2719,8 +2719,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 305710,
-          "endMs": 326450,
+          "startMs": 300440,
+          "endMs": 320540,
           "segmentId": "t15",
           "label": "alex",
           "anchor": {
@@ -2730,8 +2730,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 326450,
-          "endMs": 362190,
+          "startMs": 320540,
+          "endMs": 355000,
           "segmentId": "t16",
           "label": "alex",
           "anchor": {
@@ -2741,8 +2741,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 362190,
-          "endMs": 380490,
+          "startMs": 355000,
+          "endMs": 372960,
           "segmentId": "t17",
           "label": "alex",
           "anchor": {
@@ -2752,8 +2752,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 380490,
-          "endMs": 389990,
+          "startMs": 372960,
+          "endMs": 382820,
           "segmentId": "t18",
           "label": "sam",
           "anchor": {
@@ -2763,8 +2763,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 389990,
-          "endMs": 418420,
+          "startMs": 382820,
+          "endMs": 411910,
           "segmentId": "t19",
           "label": "alex",
           "anchor": {
@@ -2774,8 +2774,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 418420,
-          "endMs": 430280,
+          "startMs": 411910,
+          "endMs": 423840,
           "segmentId": "t20",
           "label": "sam",
           "anchor": {
@@ -2785,8 +2785,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 430280,
-          "endMs": 459270,
+          "startMs": 423840,
+          "endMs": 455020,
           "segmentId": "t21",
           "label": "alex",
           "anchor": {
@@ -2796,8 +2796,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 459270,
-          "endMs": 498540,
+          "startMs": 455020,
+          "endMs": 493040,
           "segmentId": "t22",
           "label": "alex",
           "anchor": {
@@ -2807,8 +2807,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 498540,
-          "endMs": 509510,
+          "startMs": 493040,
+          "endMs": 503980,
           "segmentId": "t23",
           "label": "sam",
           "anchor": {
@@ -2818,8 +2818,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 509510,
-          "endMs": 538810,
+          "startMs": 503980,
+          "endMs": 534160,
           "segmentId": "t24",
           "label": "alex",
           "anchor": {
@@ -2829,8 +2829,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 538810,
-          "endMs": 550510,
+          "startMs": 534160,
+          "endMs": 545200,
           "segmentId": "t25",
           "label": "sam",
           "anchor": {
@@ -2840,8 +2840,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 550510,
-          "endMs": 588450,
+          "startMs": 545200,
+          "endMs": 582760,
           "segmentId": "t26",
           "label": "alex",
           "anchor": {
@@ -2851,8 +2851,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 588450,
-          "endMs": 611550,
+          "startMs": 582760,
+          "endMs": 607120,
           "segmentId": "t27",
           "label": "alex",
           "anchor": {
@@ -2862,8 +2862,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 611550,
-          "endMs": 645680,
+          "startMs": 607120,
+          "endMs": 644820,
           "segmentId": "t28",
           "label": "alex",
           "anchor": {
@@ -2873,8 +2873,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 645680,
-          "endMs": 656020,
+          "startMs": 644820,
+          "endMs": 654800,
           "segmentId": "t29",
           "label": "sam",
           "anchor": {
@@ -2884,8 +2884,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 656020,
-          "endMs": 672100,
+          "startMs": 654800,
+          "endMs": 672010,
           "segmentId": "t30",
           "label": "alex",
           "anchor": {
@@ -2895,8 +2895,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 672100,
-          "endMs": 699940,
+          "startMs": 672010,
+          "endMs": 699600,
           "segmentId": "t31",
           "label": "alex",
           "anchor": {
@@ -2906,8 +2906,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 699940,
-          "endMs": 721590,
+          "startMs": 699600,
+          "endMs": 720380,
           "segmentId": "t32",
           "label": "sam",
           "anchor": {
@@ -2925,16 +2925,16 @@
         "alex": "Kore",
         "sam": "Charon"
       },
-      "narrationHash": "1bfefe21422ee18e9acdac826f403c8a10210b93ee263b10bf79cad84be88d9b",
-      "durationMs": 807366,
+      "narrationHash": "920ff596d1951680520ef9c82c410c560a0e67040343eebeaf1dec62c9313569",
+      "durationMs": 809150,
       "sampleRate": 44100,
       "bitrateKbps": 64,
-      "lufs": -21.7,
+      "lufs": -21.3,
       "truePeakDb": -3.5,
       "marks": [
         {
           "startMs": 0,
-          "endMs": 2380,
+          "endMs": 1840,
           "segmentId": "t0",
           "label": "Choosing a Production Model",
           "anchor": {
@@ -2944,8 +2944,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 2380,
-          "endMs": 15856,
+          "startMs": 1840,
+          "endMs": 13610,
           "segmentId": "t1",
           "label": "alex",
           "anchor": {
@@ -2955,8 +2955,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 15856,
-          "endMs": 26564,
+          "startMs": 13610,
+          "endMs": 25230,
           "segmentId": "t2",
           "label": "sam",
           "anchor": {
@@ -2966,8 +2966,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 26564,
-          "endMs": 51264,
+          "startMs": 25230,
+          "endMs": 45890,
           "segmentId": "t3",
           "label": "alex",
           "anchor": {
@@ -2977,8 +2977,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 51264,
-          "endMs": 78964,
+          "startMs": 45890,
+          "endMs": 78940,
           "segmentId": "t4",
           "label": "alex",
           "anchor": {
@@ -2988,8 +2988,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 78964,
-          "endMs": 88941,
+          "startMs": 78940,
+          "endMs": 89320,
           "segmentId": "t5",
           "label": "sam",
           "anchor": {
@@ -2999,8 +2999,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 88941,
-          "endMs": 113686,
+          "startMs": 89320,
+          "endMs": 113940,
           "segmentId": "t6",
           "label": "alex",
           "anchor": {
@@ -3010,8 +3010,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 113686,
-          "endMs": 124983,
+          "startMs": 113940,
+          "endMs": 125360,
           "segmentId": "t7",
           "label": "sam",
           "anchor": {
@@ -3021,8 +3021,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 124983,
-          "endMs": 157388,
+          "startMs": 125360,
+          "endMs": 158620,
           "segmentId": "t8",
           "label": "alex",
           "anchor": {
@@ -3032,8 +3032,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 157388,
-          "endMs": 170088,
+          "startMs": 158620,
+          "endMs": 169080,
           "segmentId": "t9",
           "label": "sam",
           "anchor": {
@@ -3043,8 +3043,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 170088,
-          "endMs": 209029,
+          "startMs": 169080,
+          "endMs": 205820,
           "segmentId": "t10",
           "label": "alex",
           "anchor": {
@@ -3054,8 +3054,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 209029,
-          "endMs": 224642,
+          "startMs": 205820,
+          "endMs": 219720,
           "segmentId": "t11",
           "label": "sam",
           "anchor": {
@@ -3065,8 +3065,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 224642,
-          "endMs": 281282,
+          "startMs": 219720,
+          "endMs": 256390,
           "segmentId": "t12",
           "label": "alex",
           "anchor": {
@@ -3076,8 +3076,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 281282,
-          "endMs": 291639,
+          "startMs": 256390,
+          "endMs": 268250,
           "segmentId": "t13",
           "label": "sam",
           "anchor": {
@@ -3087,8 +3087,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 291639,
-          "endMs": 322700,
+          "startMs": 268250,
+          "endMs": 301590,
           "segmentId": "t14",
           "label": "alex",
           "anchor": {
@@ -3098,8 +3098,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 322700,
-          "endMs": 333000,
+          "startMs": 301590,
+          "endMs": 310400,
           "segmentId": "t15",
           "label": "sam",
           "anchor": {
@@ -3109,8 +3109,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 333000,
-          "endMs": 368067,
+          "startMs": 310400,
+          "endMs": 343180,
           "segmentId": "t16",
           "label": "alex",
           "anchor": {
@@ -3120,8 +3120,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 368067,
-          "endMs": 379023,
+          "startMs": 343180,
+          "endMs": 353780,
           "segmentId": "t17",
           "label": "sam",
           "anchor": {
@@ -3131,8 +3131,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 379023,
-          "endMs": 397720,
+          "startMs": 353780,
+          "endMs": 373160,
           "segmentId": "t18",
           "label": "alex",
           "anchor": {
@@ -3142,8 +3142,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 397720,
-          "endMs": 417650,
+          "startMs": 373160,
+          "endMs": 415820,
           "segmentId": "t19",
           "label": "alex",
           "anchor": {
@@ -3153,8 +3153,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 417650,
-          "endMs": 427224,
+          "startMs": 415820,
+          "endMs": 435160,
           "segmentId": "t20",
           "label": "sam",
           "anchor": {
@@ -3164,8 +3164,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 427224,
-          "endMs": 457774,
+          "startMs": 435160,
+          "endMs": 460930,
           "segmentId": "t21",
           "label": "alex",
           "anchor": {
@@ -3175,8 +3175,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 457774,
-          "endMs": 489484,
+          "startMs": 460930,
+          "endMs": 489200,
           "segmentId": "t22",
           "label": "alex",
           "anchor": {
@@ -3186,8 +3186,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 489484,
-          "endMs": 504780,
+          "startMs": 489200,
+          "endMs": 496820,
           "segmentId": "t23",
           "label": "sam",
           "anchor": {
@@ -3197,8 +3197,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 504780,
-          "endMs": 521386,
+          "startMs": 496820,
+          "endMs": 513560,
           "segmentId": "t24",
           "label": "alex",
           "anchor": {
@@ -3208,8 +3208,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 521386,
-          "endMs": 547817,
+          "startMs": 513560,
+          "endMs": 542980,
           "segmentId": "t25",
           "label": "alex",
           "anchor": {
@@ -3219,8 +3219,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 547817,
-          "endMs": 559678,
+          "startMs": 542980,
+          "endMs": 556600,
           "segmentId": "t26",
           "label": "sam",
           "anchor": {
@@ -3230,8 +3230,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 559678,
-          "endMs": 570535,
+          "startMs": 556600,
+          "endMs": 566350,
           "segmentId": "t27",
           "label": "alex",
           "anchor": {
@@ -3241,8 +3241,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 570535,
-          "endMs": 597312,
+          "startMs": 566350,
+          "endMs": 602650,
           "segmentId": "t28",
           "label": "alex",
           "anchor": {
@@ -3252,8 +3252,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 597312,
-          "endMs": 616228,
+          "startMs": 602650,
+          "endMs": 620470,
           "segmentId": "t29",
           "label": "sam",
           "anchor": {
@@ -3263,8 +3263,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 616228,
-          "endMs": 655644,
+          "startMs": 620470,
+          "endMs": 655320,
           "segmentId": "t30",
           "label": "alex",
           "anchor": {
@@ -3274,8 +3274,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 655644,
-          "endMs": 668535,
+          "startMs": 655320,
+          "endMs": 666960,
           "segmentId": "t31",
           "label": "sam",
           "anchor": {
@@ -3285,8 +3285,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 668535,
-          "endMs": 703304,
+          "startMs": 666960,
+          "endMs": 702020,
           "segmentId": "t32",
           "label": "alex",
           "anchor": {
@@ -3296,8 +3296,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 703304,
-          "endMs": 714085,
+          "startMs": 702020,
+          "endMs": 713100,
           "segmentId": "t33",
           "label": "sam",
           "anchor": {
@@ -3307,8 +3307,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 714085,
-          "endMs": 732647,
+          "startMs": 713100,
+          "endMs": 732040,
           "segmentId": "t34",
           "label": "alex",
           "anchor": {
@@ -3318,8 +3318,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 732647,
-          "endMs": 751843,
+          "startMs": 732040,
+          "endMs": 751360,
           "segmentId": "t35",
           "label": "alex",
           "anchor": {
@@ -3329,8 +3329,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 751843,
-          "endMs": 764263,
+          "startMs": 751360,
+          "endMs": 764350,
           "segmentId": "t36",
           "label": "sam",
           "anchor": {
@@ -3340,8 +3340,8 @@
           "speaker": "sam"
         },
         {
-          "startMs": 764263,
-          "endMs": 779640,
+          "startMs": 764350,
+          "endMs": 780930,
           "segmentId": "t37",
           "label": "alex",
           "anchor": {
@@ -3351,8 +3351,8 @@
           "speaker": "alex"
         },
         {
-          "startMs": 779640,
-          "endMs": 807364,
+          "startMs": 780930,
+          "endMs": 809150,
           "segmentId": "t38",
           "label": "sam",
           "anchor": {

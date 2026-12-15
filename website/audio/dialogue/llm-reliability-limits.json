@@ -15,7 +15,7 @@
         "kind": "heading",
         "id": null
       },
-      "text": "Why LLMs Fail. We've mapped the engine and how training shapes it. Now the question an operator can't put off: if the model is only predicting the next token, why does its work still come out wrong — and what do you actually do about that?"
+      "text": "We've mapped the engine and how training shapes it. Now the question an operator can't put off: if the model is only predicting the next token, why does its work still come out wrong — and what do you actually do about that?"
     },
     {
       "id": "t2",

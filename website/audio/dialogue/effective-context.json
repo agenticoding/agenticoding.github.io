@@ -15,7 +15,7 @@
         "kind": "heading",
         "id": null
       },
-      "text": "Effective Context. Last chapter we landed on the fact that at inference the weights never move — the context you hand the model is the only thing you're actually steering. Which raises the obvious operational question: if the window is advertised in the millions of tokens, how much of it can you actually lean on?"
+      "text": "Last chapter we landed on the fact that at inference the weights never move — the context you hand the model is the only thing you're actually steering. Which raises the obvious operational question: if the window is advertised in the millions of tokens, how much of it can you actually lean on?"
     },
     {
       "id": "t2",
@@ -42,7 +42,7 @@
         "kind": "heading",
         "id": "the-number-on-the-box"
       },
-      "text": "Start with a concrete case. Qwen 3.8 Max advertises a 1M token window, and on independent long-context testing the decline is steep: recall drops about threefold between 128K and 512K — 92.3 percent down to 29.7 percent. The advertised figure tells you what the model will accept. It says nothing about how much of your input it still uses reliably at that length."
+      "text": "Start with a concrete case. Qwen 3.8 Max markets the 1M-token window, and on independent long-context testing the decline is steep: recall drops about threefold between 128K and 512K — 92.3 percent down to 29.7 percent. The advertised figure tells you what the model will accept. It says nothing about how much stays usable at the 1M mark."
     },
     {
       "id": "t5",
@@ -240,7 +240,7 @@
         "kind": "heading",
         "id": "the-takeaway"
       },
-      "text": "The takeaway is that the usable part of a window is a range, not a number, and every model has its own. If your workload routinely reaches 512K, 1M, or beyond, measured evidence narrows the shortlist fast. Below 128K, the field is close enough that quality, speed, and price decide — and several compact and specialized models already do well there. None of this makes context management obsolete. Grounding covers retrieval and RAG as system levers, and the attention-shape problem is covered operationally elsewhere in the book."
+      "text": "The takeaway is that the usable part of a window is a range, not a number, and every model has its own. If your workload routinely reaches 512K/1M or beyond, measured evidence narrows the shortlist fast. Below 128K, the field is close enough that quality, speed, and price decide — and several compact and specialized models already do well there. None of this makes context management obsolete. Grounding covers retrieval and RAG as system levers, and the attention-shape problem is covered operationally elsewhere in the book."
     },
     {
       "id": "t27",

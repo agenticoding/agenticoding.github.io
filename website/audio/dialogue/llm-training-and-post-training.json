@@ -6,7 +6,7 @@
       "id": "t1",
       "speaker": "alex",
       "anchor": { "kind": "heading", "id": null },
-      "text": "Training and Post-Training. Every answer we've looked at so far ran on a model whose weights were already fixed. This chapter is about how they got that way — and about the gap between a model that predicts text and an LLM product that follows instructions, refuses requests, and calls tools."
+      "text": "Every answer we've looked at so far ran on a model whose weights were already fixed. This chapter is about how they got that way — and about the gap between a model that predicts text and an LLM product that follows instructions, refuses requests, and calls tools."
     },
     {
       "id": "t2",
