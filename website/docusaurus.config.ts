@@ -6,6 +6,7 @@ import {
   getBookLastUpdatedAt,
   shouldInjectBookDate,
 } from './src/utils/bookLastUpdated';
+import socialCardsPlugin from './plugins/social-cards';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -157,6 +158,7 @@ const config: Config = {
   themes: ['@docusaurus/theme-live-codeblock', '@docusaurus/theme-mermaid'],
 
   plugins: [
+    socialCardsPlugin,
     [
       require.resolve('@easyops-cn/docusaurus-search-local'),
       {

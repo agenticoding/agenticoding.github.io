@@ -34,7 +34,8 @@
     "prepare": "cd .. && husky website/.husky",
     "measure:emoji-ink": "node ../scripts/measure-openmoji-ink.mjs",
     "audit:emoji-ink": "node ../scripts/audit-emoji-ink.js",
-    "audit:emoji-ink:built": "node ../scripts/audit-emoji-ink.js --built"
+    "audit:emoji-ink:built": "node ../scripts/audit-emoji-ink.js --built",
+    "audit:social-cards": "node ../scripts/audit-social-cards.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.9.2",
@@ -54,6 +55,7 @@
     "@docusaurus/tsconfig": "3.9.2",
     "@docusaurus/types": "3.9.2",
     "@docusaurus/utils": "3.9.2",
+    "@resvg/resvg-js": "^2.6.2",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
     "baseline-browser-mapping": "^2.9.10",
@@ -69,6 +71,7 @@
     "remark-gfm": "^4.0.1",
     "remark-mdx": "^3.1.1",
     "remark-parse": "^11.0.0",
+    "satori": "^0.65.0",
     "typescript": "~5.6.2",
     "unified": "^11.0.5"
   },

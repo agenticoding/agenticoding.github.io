@@ -57,3 +57,6 @@ scripts/.openmoji-cache/
 
 # audiobook: rendered PCM cache (committed: narration scripts, MP3s and the manifest)
 website/audio/.cache/
+
+# Generated per-chapter social cards (content-hashed, rebuilt each build)
+website/static/og/

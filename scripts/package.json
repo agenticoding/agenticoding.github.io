@@ -5,9 +5,8 @@
   "private": true,
   "description": "Utility scripts for AI Coding Course",
   "scripts": {
-    "generate-social-card": "node generate-social-card.js",
     "generate-favicons": "node generate-favicons.js",
-    "generate-brand-assets": "node generate-social-card.js && node generate-favicons.js",
+    "generate-brand-assets": "node generate-favicons.js",
     "fetch-openmoji": "node fetch-openmoji.js",
     "audit-openmoji": "node audit-openmoji-assets.js"
   },
