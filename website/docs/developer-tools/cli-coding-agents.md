@@ -30,6 +30,8 @@ That steering is the other side of the axis. A harness that controls the model h
 - **Provider independence:** Use frontier, gateway, subscription-backed, or local models without rebuilding your workflow around one vendor. `/login` offers built-in OAuth for ChatGPT Plus/Pro (Codex), Claude Pro/Max, and GitHub Copilot subscriptions.
 - **Agent foundation:** Its SDK, JSON, and RPC modes make pi a base for other agents as well as a terminal tool. [OpenClaw](https://open-claw.bot/docs/platforms/pi/) is a high-profile example that embeds pi's SDK directly.
 
+**Works well with [Rex](/developer-tools/terminals#rex):** Monitor Pi's activity and restore supported sessions after a Rex server restart.
+
 **Best suited for:** Engineers and teams who want their agent architecture to outlive any model vendor or subscription. Expect to design and assemble the workflow you need rather than accept a product's fixed conventions.
 
 **Pricing:** Free and open source. Pay for the model provider, subscription, or local inference you choose.
