@@ -262,7 +262,8 @@ Enables: Ctrl+R (history), Ctrl+T (files), Alt+C (cd), `**<TAB>` (completion)
 **Best suited for:** Engineers managing multiple worktrees or project directories who spend time context-switching between locations. Developers with deep project structures where multiple `cd` commands happen repeatedly daily. Teams using mono-repos or microservice architectures where jumping between service directories is frequent.
 
 **Trade-offs:** Learning phase required—frecency algorithm takes days to stabilize as zoxide builds path statistics. Partial name matching can occasionally resolve to unexpected directories if multiple paths match (interactive mode `zi` mitigates). Requires shell configuration to replace `cd` completely (adding alias is trivial, but not automatic).
-requires learning new command names (though `z` becomes muscle memory quickly).
+
+Requires learning new command names (though `z` becomes muscle memory quickly).
 
 **Installation:**
 
