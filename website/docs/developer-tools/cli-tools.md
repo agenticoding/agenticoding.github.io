@@ -3,15 +3,15 @@ title: Modern CLI Tools for Multi-Agent Workflows
 sidebar_label: Modern CLI Tools
 ---
 
+import ToolMark from '@site/src/components/VisualElements/ToolMark';
+
 [Modern terminals](/developer-tools/terminals) combined with CLI tools achieve feature parity with traditional IDEs—ripgrep + fzf for global search, yazi for file exploration, tmux/Zellij for pane management, lazygit for git operations. For multi-agent development, this stack becomes critical infrastructure: session persistence across disconnects, rapid context switching between worktrees, and efficient file operations without breaking flow.
 
-**Seven categories:** Search & discovery (ripgrep, fd), text editing & inspection (micro, bat), file navigation (eza, yazi, fzf, zoxide), session management (tmux, Zellij), shell history (Atuin), git operations (lazygit), and browser automation (agent-browser) address the most frequent CLI tasks in multi-agent development workflows.
+**Seven categories:** Search & discovery (ripgrep, fd), text editing & inspection (micro, Fresh, bat), file navigation (eza, yazi, fzf, zoxide), terminal multiplexers (tmux, Zellij), connectivity & remote access (Tailscale, NetBird, ZeroTier, Cloudflare Tunnel + Access), git operations (lazygit), and browser automation (agent-browser) address the most frequent CLI tasks in multi-agent development workflows.
 
 ## Search & Discovery Tools
 
-### ripgrep
-
-![ripgrep search results with colored pattern matches and line numbers](https://burntsushi.net/stuff/ripgrep1.png)
+### <ToolMark src="/img/cli-tool-logos/ripgrep.svg" /> ripgrep {#ripgrep}
 
 [**ripgrep**](https://github.com/BurntSushi/ripgrep) is a Rust-based line-oriented search tool that combines the speed of specialized tools with the flexibility of grep. Single binary, no dependencies, cross-platform support.
 
@@ -35,9 +35,7 @@ sudo apt install ripgrep     # Debian/Ubuntu
 sudo pacman -S ripgrep       # Arch
 ```
 
-### fd
-
-![fd file search with colorized output showing directories and file types](https://github.com/sharkdp/fd/raw/master/doc/screencast.svg)
+### <ToolMark src="/img/cli-tool-logos/fd.svg" /> fd {#fd}
 
 [**fd**](https://github.com/sharkdp/fd) is a Rust-based find replacement optimized for simplicity and performance. Single binary, zero dependencies, cross-platform support.
 
@@ -63,9 +61,7 @@ sudo pacman -S fd              # Arch
 
 ## Text Editing & Inspection
 
-### micro
-
-![micro editor with solarized theme showing syntax highlighting and status bar](https://github.com/zyedidia/micro/raw/master/assets/micro-solarized.png)
+### <ToolMark src="/img/cli-tool-logos/micro.svg" mode="image" /> micro {#micro}
 
 [**micro**](https://micro-editor.github.io/) is a Go-based terminal text editor that brings GUI-like keybindings to the command line. Single binary, no dependencies, cross-platform support.
 
@@ -90,9 +86,7 @@ go install github.com/zyedidia/micro/cmd/micro@latest
 
 Requirements: None (static binary). Optional: clipboard support via xclip/xsel on Linux.
 
-### Fresh
-
-![Fresh terminal editor showing command palette for feature discovery](https://sinelaw.github.io/fresh/docs/assets/palette.png)
+### <ToolMark src="/img/cli-tool-logos/fresh.webp" mode="image" darkImageTone="lift" /> Fresh {#fresh}
 
 [**Fresh**](https://sinelaw.github.io/fresh/) is a Rust-based terminal editor designed for discovery and speed. Brings GUI-like usability (standard keybindings, mouse support, command palette) to the terminal with LSP integration.
 
@@ -120,9 +114,7 @@ yay -S fresh-editor          # Arch (AUR)
 
 Requirements: None (static binary). Optional: Deno for plugin development.
 
-### bat
-
-![bat displaying code with syntax highlighting, line numbers, and git integration](https://camo.githubusercontent.com/46b1d63d8c4a647bcfc34eef014232fce5125c03f0aa94b2a06d6765a2f1c6bb/68747470733a2f2f692e696d6775722e636f6d2f326c53573452452e706e67)
+### <ToolMark src="/img/cli-tool-logos/bat.svg" /> bat {#bat}
 
 [**bat**](https://github.com/sharkdp/bat) is a Rust-based cat replacement with built-in syntax highlighting and git integration. Single binary, cross-platform, actively maintained.
 
@@ -148,9 +140,7 @@ sudo pacman -S bat         # Arch
 
 ## Git Operations
 
-### lazygit
-
-![lazygit TUI showing staging, committing, and pushing workflow](https://github.com/jesseduffield/lazygit/raw/assets/demo/commit_and_push-compressed.gif)
+### <ToolMark src="/img/cli-tool-logos/lazygit.svg" /> lazygit {#lazygit}
 
 [**lazygit**](https://github.com/jesseduffield/lazygit) is a Go-based Git TUI (terminal user interface) for visual branch management, interactive staging, and commit navigation. Cross-platform with extensive customization options.
 
@@ -181,9 +171,7 @@ Requirements: git. Optional: custom config in `~/.config/lazygit/config.yml`.
 
 ## File Navigation
 
-### eza
-
-![eza directory listing with icons, colors, and file metadata](https://github.com/eza-community/eza/raw/main/docs/images/screenshots.png)
+### <ToolMark src="/img/cli-tool-logos/eza.png" mode="image" imageFrame /> eza {#eza}
 
 [**eza**](https://eza.rocks/) is a Rust-based ls replacement, actively maintained fork of the unmaintained exa project. Fast, feature-rich, with better defaults than traditional ls.
 
@@ -207,9 +195,7 @@ sudo apt install eza      # Debian/Ubuntu
 sudo pacman -S eza        # Arch
 ```
 
-### yazi
-
-![yazi terminal file manager with multi-pane layout and file preview](https://yazi-rs.github.io/webp/full-border.webp)
+### <ToolMark src="/img/cli-tool-logos/yazi.png" mode="image" /> yazi {#yazi}
 
 [**yazi**](https://yazi-rs.github.io/) is a Rust-based terminal file manager with full asynchronous I/O and multi-threaded CPU task distribution. Currently in public beta, suitable as daily driver.
 
@@ -232,9 +218,7 @@ cargo install --locked yazi-fm yazi-cli
 sudo pacman -S yazi       # Arch
 ```
 
-### fzf
-
-![fzf fuzzy finder with preview window showing file contents](https://raw.githubusercontent.com/junegunn/i/master/fzf-preview.png)
+### <ToolMark src="/img/cli-tool-logos/fzf.svg" /> fzf {#fzf}
 
 [**fzf**](https://junegunn.github.io/fzf/) is a Go-based fuzzy finder that processes millions of items instantly. Single binary, 11+ years mature (since 2013), widely adopted as the standard fuzzy CLI tool.
 
@@ -269,9 +253,7 @@ $(brew --prefix)/opt/fzf/install  # macOS Homebrew
 Enables: Ctrl+R (history), Ctrl+T (files), Alt+C (cd), `**<TAB>` (completion)
 :::
 
-### zoxide
-
-![zoxide jumping to directories with partial name matching](https://github.com/ajeetdsouza/zoxide/raw/main/contrib/tutorial.webp)
+### <ToolMark src="/img/cli-tool-logos/zoxide.svg" darkSrc="/img/cli-tool-logos/zoxide-dark.svg" mode="image" /> zoxide {#zoxide}
 
 [**zoxide**](https://github.com/ajeetdsouza/zoxide) is a Rust-based cd replacement that learns directory navigation patterns. Single binary, zero dependencies, cross-platform support.
 
@@ -298,13 +280,11 @@ sudo pacman -S zoxide        # Arch
 
 Requirements: Add to shell config (`~/.bashrc`, `~/.zshrc`, `~/.config/fish/config.fish`): `eval "$(zoxide init bash)"` or equivalent for your shell. Optional: fzf for `zi` interactive selection.
 
-## Session Management
+## Terminal Multiplexers {#session-management}
 
-**Critical for parallel agent workflows:** Running 4-6 Claude Code instances simultaneously requires terminal multiplexing. This section covers the tools that enable multi-agent development. Prerequisite: comfortable with the File Navigation tools above.
+Terminal multiplexers organize sessions, windows, and panes for parallel agent work. Run one on a remote host to reattach after a disconnect. [Terminals](/developer-tools/terminals) vary: [Rex](/developer-tools/terminals#rex) and [WezTerm](/developer-tools/terminals#wezterm) include multiplexers, others integrate with external multiplexers, and some treat them as ordinary terminal applications. Compare their remote session features with tmux and Zellij below.
 
-### tmux
-
-![tmux with two split panes running different terminal sessions](https://hamvocke.com/_astro/tmux_split.b845PJCE_Z2bALRv.webp)
+### <ToolMark src="/img/cli-tool-logos/tmux.svg" /> tmux {#tmux}
 
 [**tmux**](https://github.com/tmux/tmux) is a C-based terminal multiplexer that enables session persistence, window splitting, and parallel pane execution on local and remote servers. Battle-tested for production use since 2007, recommended for remote servers and critical workflows where terminal disconnects are unacceptable.
 
@@ -314,7 +294,7 @@ Requirements: Add to shell config (`~/.bashrc`, `~/.zshrc`, `~/.config/fish/conf
 
 **Trade-offs:** Steep initial learning curve—pane navigation, window management, and session conceptual model require 1-2 weeks to internalize. Configuration complexity can spiral (plugins, keybindings, theme management) if not disciplined about minimalism. Debugging pane/session state requires understanding server architecture; "stuck" state sometimes requires killing server and losing sessions.
 
-**vs terminal emulator tabs:** Terminal tabs reside client-side and die on disconnect. tmux sessions persist server-side indefinitely—reboots, network failure, or laptop sleep don't kill your work. Trade: tmux adds conceptual overhead; tabs are simpler mental model for single-machine workflows.
+**vs terminal emulator tabs:** Ordinary client-side tabs do not preserve remote processes after a disconnect. A tmux session running on the remote host survives a client disconnect, but not a host reboot without separate restoration. Some [terminals](/developer-tools/terminals) also provide server-side multiplexing.
 
 **vs Zellij:** Newer, friendlier learning curve, better default keybindings and UI polish. tmux trades some UX polish for 15+ years of battle-testing, smaller footprint, and ubiquity on remote servers where you can't install Zellij.
 
@@ -338,9 +318,7 @@ sudo make install
 
 Requirements: libevent and ncurses (pre-installed on most systems). Optional: tmux-resurrect plugin for session persistence (`git clone https://github.com/tmux-plugins/tmux-resurrect ~/.tmux/plugins/tmux-resurrect`). Optional: tpm (Tmux Plugin Manager) for managing plugins via config.
 
-### Zellij
-
-![Zellij terminal workspace with multiple panes and floating windows](https://raw.githubusercontent.com/zellij-org/zellij/main/assets/demo.gif)
+### <ToolMark src="/img/cli-tool-logos/zellij.svg" mode="image" /> Zellij {#zellij}
 
 [**Zellij**](https://zellij.dev/) is a Rust-based terminal multiplexer with modern UI, batteries-included defaults, and WASM plugin system. Active development, suitable for daily use but evolving rapidly. Consider tmux for remote servers or mission-critical workflows.
 
@@ -352,7 +330,7 @@ Requirements: libevent and ncurses (pre-installed on most systems). Optional: tm
 
 **vs tmux:** Better defaults and learning curve for local development workflows. Zellij prioritizes accessibility; tmux rewards deep configuration investment. Trade: Zellij less stable for remote work, smaller plugin ecosystem, keybindings still evolving.
 
-**vs traditional terminal emulator splits (iTerm2, WezTerm):** Terminal-native splits don't persist across SSH—only multiplexers (tmux, Zellij) enable detachable sessions. Terminal splits live in GUI; multiplexer sessions live on the server/machine.
+**vs terminal emulator splits:** Ordinary client-side splits do not preserve remote sessions after SSH disconnects. A multiplexer running on the remote host can; some terminals, such as [WezTerm](/developer-tools/terminals#wezterm), include their own multiplexer.
 
 **Installation:**
 
@@ -368,9 +346,55 @@ sudo pacman -S zellij       # Arch
 # Others: check https://zellij.dev/documentation/installation
 ```
 
+## Connectivity & Remote Access
+
+Use a [terminal](/developer-tools/terminals) to reach a remote development machine over SSH, then start or reattach a [terminal multiplexer](#session-management) on that machine. The network tool provides connectivity; the multiplexer keeps processes running when SSH disconnects. [Rex](/developer-tools/terminals#rex) combines a terminal and multiplexer with remote access, including built-in Tailscale. Neither connectivity nor multiplexing alone protects sessions from a host reboot or process failure.
+
+Use identity-based access policies, MFA, SSH keys, and least-privilege rules. Keep hosts patched, revoke access when it is no longer needed, and avoid exposing SSH directly to the public internet. An encrypted network does not replace SSH authentication or host security. For direct control without managed coordination, consider [WireGuard](https://www.wireguard.com), with the added work of managing peers and routes.
+
+### <ToolMark src="/img/cli-tool-logos/tailscale.svg" /> Tailscale {#tailscale}
+
+[**Tailscale**](https://tailscale.com/) connects devices in a private WireGuard-based network, with identity-based access policies and optional managed SSH access.
+
+**Best suited for:** Small teams that want straightforward access to remote development hosts without managing a VPN server.
+
+**Trade-offs:** Depends on a coordination service; direct connections can fall back to relays. Review plan limits and access policy defaults for your organization.
+
+**Get started:** [Install Tailscale](https://tailscale.com/download) on both devices, sign in, and permit access to the host. Connect with `ssh user@host` using its Tailscale address or configured name, then run `tmux new -A -s work`. Tailscale SSH is optional; ordinary SSH requires an SSH server and its own authentication.
+
+### <ToolMark src="/img/cli-tool-logos/netbird.svg" /> NetBird {#netbird}
+
+[**NetBird**](https://netbird.io/) connects devices through a WireGuard-based private network with identity integration and access policies. It offers managed and self-hosted deployment options.
+
+**Best suited for:** Teams that want centralized network policy and the option to operate their own control plane.
+
+**Trade-offs:** Self-hosting adds operational and security responsibility; connectivity may use relays when peers cannot connect directly.
+
+**Get started:** [Install NetBird](https://docs.netbird.io/get-started/install) on both devices, enroll them in the same network, and allow the SSH connection in policy. Connect with `ssh user@host` using the host's NetBird address, then attach to your remote multiplexer session.
+
+### <ToolMark src="/img/cli-tool-logos/zerotier.svg" /> ZeroTier {#zerotier}
+
+[**ZeroTier**](https://www.zerotier.com/) creates virtual networks between devices, with Layer 2 support for LAN-like networking beyond remote shell access.
+
+**Best suited for:** Teams that need a flexible virtual network for development hosts and other private services.
+
+**Trade-offs:** Network membership and access rules require deliberate administration; direct peer connectivity is not guaranteed. SSH authentication remains separate.
+
+**Get started:** Follow the [ZeroTier getting started guide](https://docs.zerotier.com/start/) to install the client, join both devices to a network, and authorize them. Connect with `ssh user@host` using the host's ZeroTier address, then attach to your remote multiplexer session.
+
+### <ToolMark src="/img/cli-tool-logos/cloudflare.svg" /> Cloudflare Tunnel + Access {#cloudflare-tunnel-access}
+
+[**Cloudflare Tunnel**](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/) connects a host to Cloudflare through an outbound tunnel; Cloudflare Access applies identity-based policies to the published application.
+
+**Best suited for:** Teams already using Cloudflare Zero Trust that want identity-gated access without opening an inbound port on the host.
+
+**Trade-offs:** Depends on Cloudflare's service and requires tunnel, DNS, and Access configuration. Non-HTTP SSH access needs client-side setup; SSH authentication and host hardening still matter.
+
+**Get started:** [Install cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/), configure a tunnel to the host's SSH service, and protect its hostname with an Access policy. Follow the [non-HTTP access guide](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/non-http/cloudflared-authentication/arbitrary-tcp/) for client configuration, then connect over SSH and attach to your remote multiplexer session.
+
 ## Browser Automation
 
-### agent-browser
+### <ToolMark src="/img/cli-tool-logos/agent-browser.svg" /> agent-browser {#agent-browser}
 
 [**agent-browser**](https://agent-browser.dev/) is a Rust-based CLI for browser automation designed specifically for AI agents. Native binary, cross-platform support, works with any agent that runs shell commands.
 
