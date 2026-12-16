@@ -13,15 +13,15 @@ The terminal is the foundation—pairing it with [modern CLI tools](/developer-t
 
 Modern terminals offer IDE-level features—GPU acceleration, programmable layouts, rich scripting, and extensive customization—that legacy terminals can't match. For multi-agent workflows, these capabilities translate directly to productivity: smooth handling of rapid output streams, programmable session management, and visual customization for tracking different contexts.
 
-## <ToolMark src="/img/terminal-logos/rex.png" mode="image" /> Rex (beta) {#rex}
+## <ToolMark src="/img/terminal-logos/rex.png" mode="image" /> Rex {#rex}
 
-[**Rex**](https://www.superlogical.com) is a terminal emulator and multiplexer in one native application from Superlogical, the company founded by Ghostty creator Mitchell Hashimoto. It builds on libghostty, the MIT-licensed terminal library from the Ghostty project. Instead of running tmux inside a terminal, Rex runs a long-lived server that holds sessions while connected clients attach to them. Access is invite-only through the beta waitlist.
+[**Rex**](https://www.superlogical.com/rex) is a native terminal and multiplexer from Superlogical, co-founded by Mitchell Hashimoto, HashiCorp co-founder and creator of Terraform, Vagrant, and Ghostty. Its server runs your sessions independently of the app: start an agent on an always-on development machine from your laptop, close the laptop, and reconnect from your phone to check or answer it.
 
-**Key differentiators:** Sessions outlive the app and the device—close the laptop, reconnect elsewhere, and the work is still there. Multiple clients can attach to one session, and live sharing is built in. Rex ships an agent skill (`rex skill setup`) that teaches Claude Code, Codex, OpenCode, and Pi to open tabs and splits, run commands, read terminal screens, and control connected apps through a scriptable `rex` CLI with JSON output. The Program Status Protocol (OSC 7501) lets programs declare `idle`, `working`, `blocked`, `done`, or `error`, so agent state becomes explicit instead of inferred from output. Lua scripting covers configuration and automation.
+**Key differentiators:** Sessions, tabs, and split panes organize parallel agents, tests, and logs. Activity Mode groups work by status and provides notifications when agents need attention; status reporting requires program support. The [agent skill](https://www.superlogical.com/rex/docs/automate/agent-skill) (`rex skill setup`) lets Claude Code, Codex, OpenCode, Pi, and Antigravity CLI drive panes, run commands, and read results. Remote access uses SSH or [built-in Tailscale](https://www.superlogical.com/rex/docs/linux/remote-access). Rex restores layouts after a server restart and can resume supported programs.
 
-**Best suited for:** Developers running several coding agents in parallel who need sessions that survive client restarts. Agents that should drive the terminal directly—open panes, run commands, read results—instead of asking the human to copy output. macOS users already in the Ghostty ecosystem, and teams that want self-hosted persistent sessions without tmux.
+**Best suited for:** Developers running parallel or long-lived agents across machines and devices. A similar persistent workflow is possible with [tmux and SSH](/developer-tools/cli-tools#session-management); Rex integrates native clients, agent controls, and status reporting.
 
-**Trade-offs:** Beta access is invite-only via the waitlist. Testers get the macOS client; Linux and FreeBSD servers are available, while Linux, Windows, and iOS clients exist but are not yet in testing. On macOS the app bundles its own local server, so it works as a drop-in terminal without separate setup; the ecosystem is still young compared with tmux. Status reporting works with Pi out of the box, and other programs and agent harnesses can emit OSC 7501 to get the same native state display. Rex is free, requires no account, and can be fully self-hosted, though Superlogical has not yet announced its commercialization plan.
+**Trade-offs:** Young project with a smaller ecosystem than established multiplexers. Native clients are available for Mac, iPhone, and iPad; Windows is in early access, while Linux and Android clients are in development. Servers also run on Linux, FreeBSD, and Windows. Rex is free, requires no account, and can be self-hosted.
 
 ## <ToolMark src="/img/terminal-logos/ghostty.svg" luminance /> Ghostty {#ghostty}
 
@@ -42,6 +42,16 @@ Modern terminals offer IDE-level features—GPU acceleration, programmable layou
 **Best suited for:** Developers needing rich media capabilities (data visualization, image previews in file managers). Engineers who script workflows in Python. Teams building custom terminal tooling with the Kitty graphics protocol.
 
 **Trade-offs:** Higher input latency compared to Alacritty and other minimalist terminals. Feature complexity can be overwhelming for minimalist preferences. Established project (2017) with active development and substantial community adoption.
+
+## <ToolMark src="/img/terminal-logos/prompt.svg" /> Prompt {#prompt}
+
+[**Prompt**](https://panic.com/prompt/) is Panic's native terminal for Mac, iPhone, iPad, and Apple Vision Pro. Connect to a development machine from your phone to check on an agent or respond to a question; local shells are also available on Mac.
+
+**Key differentiators:** SSH, Mosh, and Eternal Terminal support remote connections, including on unreliable networks. A configurable mobile keyboard and reusable command clips make touch input practical. Jump hosts and agent forwarding support remote access through intermediate machines. Optional Panic Sync shares servers, credentials, and clips across devices.
+
+**Best suited for:** Developers who want a native Apple client for remote terminal work, especially from a phone or tablet. Pair Prompt with [tmux](/developer-tools/cli-tools#session-management) to manage persistent sessions on the remote host.
+
+**Trade-offs:** Apple platforms only and closed source. Unlike [Rex](#rex), Prompt does not provide an integrated agent-aware session server or agent status reporting; connection recovery alone is not session management. The [US App Store](https://apps.apple.com/us/app/prompt-3/id1594420480) lists paid annual and one-time options; prices vary by region.
 
 ## <ToolMark src="/img/terminal-logos/wezterm.svg" mode="image" imageTone="foreground" /> WezTerm {#wezterm}
 
