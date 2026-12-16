@@ -7,7 +7,7 @@ import ToolMark from '@site/src/components/VisualElements/ToolMark';
 
 **Invest in customizing and tailoring your terminal environment just like you would with your IDE.** Multi-agent workflows mean managing multiple concurrent sessions, context-switching between agent instances, and monitoring long-running processes. Your terminal becomes mission-critical infrastructure, not just a command prompt.
 
-The terminal is the foundation—pairing it with [modern CLI tools](/developer-tools/cli-tools) creates a complete development environment with IDE-level capabilities. While this page covers terminal selection and configuration, the CLI tools page details the ecosystem that transforms your terminal into a full-featured workspace.
+The terminal is the foundation—pairing it with [modern CLI tools](/developer-tools/cli-tools) creates a complete development environment with IDE-level capabilities. For remote work, [terminal multiplexers](/developer-tools/cli-tools#session-management) keep sessions running on the host, while [connectivity tools](/developer-tools/cli-tools#connectivity--remote-access) provide access to it. Some terminals combine these roles.
 
 ## Why Modern Terminals Matter
 
@@ -17,7 +17,13 @@ Modern terminals offer IDE-level features—GPU acceleration, programmable layou
 
 [**Rex**](https://www.superlogical.com/rex) is a native terminal and multiplexer from Superlogical, co-founded by Mitchell Hashimoto, HashiCorp co-founder and creator of Terraform, Vagrant, and Ghostty. Its server runs your sessions independently of the app: start an agent on an always-on development machine from your laptop, close the laptop, and reconnect from your phone to check or answer it.
 
-**Key differentiators:** Sessions, tabs, and split panes organize parallel agents, tests, and logs. Activity Mode groups work by status and provides notifications when agents need attention; status reporting requires program support. The [agent skill](https://www.superlogical.com/rex/docs/automate/agent-skill) (`rex skill setup`) lets Claude Code, Codex, OpenCode, Pi, and Antigravity CLI drive panes, run commands, and read results. Remote access uses SSH or [built-in Tailscale](https://www.superlogical.com/rex/docs/linux/remote-access). Rex restores layouts after a server restart and can resume supported programs.
+**Key differentiators:** Sessions, tabs, and split panes organize parallel agents, tests, and logs. Activity Mode groups work by status and provides notifications when agents need attention; status reporting requires program support. The [agent skill](https://www.superlogical.com/rex/docs/automate/agent-skill) (`rex skill setup`) lets Claude Code, Codex, OpenCode, Pi, and Antigravity CLI drive panes, run commands, and read results. Remote access uses SSH or [built-in Tailscale](https://www.superlogical.com/rex/docs/linux/remote-access); compare other [connectivity tools](/developer-tools/cli-tools#connectivity--remote-access). Rex restores layouts after a server restart and can resume supported programs.
+
+:::tip Pi and Rex: Monitor and Resume Coding Agents
+[Pi](/developer-tools/cli-coding-agents#pi) and Rex work well together for long-running coding sessions. Pi reports when it is working, waiting for input, finished, or has failed; Rex can show those states in Activity Mode using the [program status protocol](https://www.superlogical.com/rex/docs/build/program-status). After a Rex server restart, supported versions can also restore a Pi session using the [program resume protocol](https://www.superlogical.com/rex/docs/build/program-resume). Restoration starts a new process; it does not preserve the original process or guarantee recovery.
+
+Pi creator Mario Zechner is an [investor in Superlogical](https://www.superlogical.com/vision), the company behind Rex. Pi implements the [status](https://github.com/earendil-works/pi/issues/10607) and [resume](https://github.com/earendil-works/pi/pull/12557) protocols developed around Superlogical's work.
+:::
 
 **Best suited for:** Developers running parallel or long-lived agents across machines and devices. A similar persistent workflow is possible with [tmux and SSH](/developer-tools/cli-tools#session-management); Rex integrates native clients, agent controls, and status reporting.
 
@@ -59,7 +65,7 @@ Modern terminals offer IDE-level features—GPU acceleration, programmable layou
 
 **Key differentiators:** Lua configuration enables dynamic session setups, automated layouts, and conditional logic. Integrated multiplexer with persistent sessions, panes, tabs, and windows. First-class SSH integration treats remote servers like local terminals. Workspace grouping for project-based context switching. Hot-reload configuration without restarts.
 
-**Best suited for:** Developers working across multiple platforms needing consistent environments. Engineers with complex remote workflows. Teams that script their development environment setup. Neovim users wanting tight terminal-editor integration.
+**Best suited for:** Developers working across multiple platforms needing consistent environments. Engineers with complex remote workflows can compare its multiplexer with [tmux and Zellij](/developer-tools/cli-tools#session-management) and use [connectivity tools](/developer-tools/cli-tools#connectivity--remote-access) to reach private hosts. Teams that script their development environment setup. Neovim users wanting tight terminal-editor integration.
 
 **Trade-offs:** Lua learning curve for advanced customization. Session persistence not as robust as tmux's automatic restore. Actively maintained with steady development and dedicated cross-platform user base.
 
