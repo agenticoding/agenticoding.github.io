@@ -22,6 +22,13 @@ test('ink boxes have area and stay near the viewBox', () => {
   }
 });
 
+test('stroked outlines count as ink', () => {
+  // The operator is a 46-unit face with a 2-unit stroke: fill-only bounds under-report
+  // it and let the fit push the painted circle outside its nominal box.
+  const operator = EMOJI_INK['1F913.svg'];
+  assert.ok(operator.w >= 48 && operator.h >= 48, JSON.stringify(operator));
+});
+
 test('unmeasured assets fail loudly instead of drawing at a wrong size', () => {
   assert.throws(() => emojiInk({ file: 'FFFF.svg', label: 'unknown' }));
 });

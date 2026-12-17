@@ -13,6 +13,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { EMOJI_DIR, measureEmojiInk } from "./lib/emoji-ink-measure.mjs";
+import { parseInkTable } from "./lib/emoji-ink-table.mjs";
 
 const VISUALS = join(
   import.meta.dirname,
@@ -32,7 +33,7 @@ async function main() {
     .filter((file) => file.endsWith(".svg"))
     .sort();
   const measured = await measureEmojiInk(files);
-  const table = parseTable(await readFile(DATA, "utf8"));
+  const table = parseInkTable(await readFile(DATA, "utf8"));
   const failures = [
     ...driftFailures(table, measured),
     ...staleFailures(table, new Set(files)),
@@ -134,28 +135,9 @@ function sameInk(a, b) {
 }
 
 function show(ink) {
-  return ink ? `{${Object.values(ink).join(", ")}}` : "missing";
-}
-
-function parseTable(source) {
-  const table = {};
-  // One row per asset: `'file.svg': { x…, y…, w…, h… }` with an optional nested
-  // `body` block (hand-authored, e.g. the agent). Prettier may expand the object to
-  // several lines, so match the entry block, not a single line.
-  const re = /'([^']+\.svg)':\s*\{(?:[^{}]*\{[^{}]*\}[^{}]*|[^{}]*)\}/g;
-  let match;
-  while ((match = re.exec(source))) {
-    const block = match[0];
-    const row = {};
-    for (const key of ["x", "y", "w", "h"]) {
-      const value = block.match(new RegExp(`${key}: ([\\d.-]+)`));
-      row[key] = value ? +value[1] : NaN;
-    }
-    if (["x", "y", "w", "h"].every((key) => Number.isFinite(row[key]))) {
-      table[match[1]] = row;
-    }
-  }
-  return table;
+  return ink
+    ? `{${["x", "y", "w", "h"].map((key) => ink[key]).join(", ")}}`
+    : "missing";
 }
 
 main().catch((error) => {
