@@ -5635,80 +5635,141 @@ async function inspectJobTiles() {
         await page.goto(siteUrl(CANDIDATE_BOARD_ROUTE), {
           waitUntil: "networkidle0",
         });
-        const boardReady = () =>
-          [...document.querySelectorAll("svg text")].some((text) =>
-            text.textContent.startsWith("Pair on a"),
-          );
-        await page.waitForFunction(boardReady, { timeout: 30000 });
-        const tiles = await page.evaluate(() => {
-          // Two boards share the DOM; only one is laid out. Measure the visible one, so
-          // the check holds the phone's narrower tiles at the phone's width.
-          const board = [...document.querySelectorAll("svg")].find(
+        const boardReady = () => {
+          const svgBoard = [...document.querySelectorAll("svg")].some(
             (svg) =>
               svg.getBoundingClientRect().width > 0 &&
               [...svg.querySelectorAll("text")].some((text) =>
                 text.textContent.startsWith("Pair on a"),
               ),
           );
-          if (!board) return [];
-          return [...board.children]
-            .filter((node) => node.tagName === "g")
-            .map((tile) => {
-              // DiagramTileSurface is the tile's only wide rect; the art's shapes
-              // are small, so the width alone identifies the tile box.
-              const surface = [...tile.querySelectorAll("rect")].find(
-                (rect) => rect.width.baseVal.value > 300,
-              );
-              if (!surface) return null;
-              const box = surface.getBBox();
-              const frame = surface.getBoundingClientRect();
+          const htmlBoard = [...document.querySelectorAll("li")].some(
+            (li) =>
+              li.getBoundingClientRect().width > 0 &&
+              [...li.querySelectorAll("p")].some((p) =>
+                p.textContent.startsWith("Pair on a"),
+              ),
+          );
+          return svgBoard || htmlBoard;
+        };
+        await page.waitForFunction(boardReady, { timeout: 30000 });
+        const inspected = await page.evaluate(() => {
+          const svgBoard = [...document.querySelectorAll("svg")].find(
+            (svg) =>
+              svg.getBoundingClientRect().width > 0 &&
+              [...svg.querySelectorAll("text")].some((text) =>
+                text.textContent.startsWith("Pair on a"),
+              ),
+          );
+          if (svgBoard) {
+            const tiles = [...svgBoard.children]
+              .filter((node) => node.tagName === "g")
+              .map((tile) => {
+                const surface = [...tile.querySelectorAll("rect")].find(
+                  (rect) => rect.width.baseVal.value > 300,
+                );
+                if (!surface) return null;
+                const box = surface.getBBox();
+                const frame = surface.getBoundingClientRect();
+                return {
+                  box,
+                  texts: [...tile.querySelectorAll("text")].map((text) => {
+                    const bounds = text.getBBox();
+                    return {
+                      content: text.textContent,
+                      left: bounds.x,
+                      right: bounds.x + bounds.width,
+                      top: bounds.y,
+                      bottom: bounds.y + bounds.height,
+                    };
+                  }),
+                  frame: {
+                    width: frame.width,
+                    left: frame.left,
+                    right: frame.right,
+                    top: frame.top,
+                    bottom: frame.bottom,
+                  },
+                  glyphs: [...tile.querySelectorAll("svg[aria-label]")].map(
+                    (glyph) => {
+                      const rect = glyph.getBoundingClientRect();
+                      return {
+                        label: glyph.getAttribute("aria-label"),
+                        left: rect.left,
+                        right: rect.right,
+                        top: rect.top,
+                        bottom: rect.bottom,
+                      };
+                    },
+                  ),
+                };
+              })
+              .filter(Boolean);
+            return { kind: "svg", tiles };
+          }
+          const sessionCard = [...document.querySelectorAll("li")].find(
+            (li) =>
+              li.getBoundingClientRect().width > 0 &&
+              [...li.querySelectorAll("p")].some((p) =>
+                p.textContent.startsWith("Pair on a"),
+              ),
+          );
+          const cards = sessionCard
+            ? [...sessionCard.parentElement.children]
+            : [];
+          return {
+            kind: "html",
+            tiles: cards.map((card) => {
+              const rect = card.getBoundingClientRect();
               return {
-                box,
-                texts: [...tile.querySelectorAll("text")].map((text) => {
-                  const bounds = text.getBBox();
+                texts: [...card.querySelectorAll("p, li")].map((node) => {
+                  const bounds = node.getBoundingClientRect();
                   return {
-                    content: text.textContent,
-                    left: bounds.x,
-                    right: bounds.x + bounds.width,
-                    top: bounds.y,
-                    bottom: bounds.y + bounds.height,
+                    content: node.textContent,
+                    left: bounds.left,
+                    right: bounds.right,
+                    top: bounds.top,
+                    bottom: bounds.bottom,
                   };
                 }),
                 frame: {
-                  width: frame.width,
-                  left: frame.left,
-                  right: frame.right,
-                  top: frame.top,
-                  bottom: frame.bottom,
+                  width: rect.width,
+                  left: rect.left,
+                  right: rect.right,
+                  top: rect.top,
+                  bottom: rect.bottom,
                 },
-                // Actors are nested emoji svgs. Their own transforms are unreadable
-                // from getBBox, so they are measured on screen against the surface.
-                glyphs: [...tile.querySelectorAll("svg[aria-label]")].map(
+                glyphs: [...card.querySelectorAll("svg[aria-label]")].map(
                   (glyph) => {
-                    const rect = glyph.getBoundingClientRect();
+                    const bounds = glyph.getBoundingClientRect();
                     return {
                       label: glyph.getAttribute("aria-label"),
-                      left: rect.left,
-                      right: rect.right,
-                      top: rect.top,
-                      bottom: rect.bottom,
+                      left: bounds.left,
+                      right: bounds.right,
+                      top: bounds.top,
+                      bottom: bounds.bottom,
                     };
                   },
                 ),
               };
-            })
-            .filter(Boolean);
+            }),
+          };
         });
-        if (tiles.length !== 4)
-          throw new Error(`expected 4 job tiles, found ${tiles.length}`);
-        const inset = 4;
-        for (const tile of tiles) {
+        if (inspected.tiles.length !== 4)
+          throw new Error(`expected 4 job tiles, found ${inspected.tiles.length}`);
+        const inset = inspected.kind === "svg" ? 4 : 0;
+        for (const tile of inspected.tiles) {
           for (const text of tile.texts) {
             const overflows =
-              text.left < tile.box.x + inset ||
-              text.right > tile.box.x + tile.box.width - inset ||
-              text.top < tile.box.y ||
-              text.bottom > tile.box.y + tile.box.height;
+              inspected.kind === "svg"
+                ? text.left < tile.box.x + inset ||
+                  text.right > tile.box.x + tile.box.width - inset ||
+                  text.top < tile.box.y ||
+                  text.bottom > tile.box.y + tile.box.height
+                : text.left < tile.frame.left - 1 ||
+                  text.right > tile.frame.right + 1 ||
+                  text.top < tile.frame.top - 1 ||
+                  text.bottom > tile.frame.bottom + 1;
             if (overflows)
               throw new Error(
                 `job tile copy overflows at ${width}px: "${text.content}"`,
@@ -5718,8 +5779,6 @@ async function inspectJobTiles() {
           const session = tile.texts.some((text) =>
             text.content.startsWith("Pair on a"),
           );
-          // Both coding tiles are sessions: the operator talks with the agent, the
-          // agent edits the device.
           if (!session) continue;
           for (const actor of ["agent", "gear"])
             if (!names.has(actor))
@@ -5737,6 +5796,119 @@ async function inspectJobTiles() {
               );
           }
         }
+      },
+    );
+  }
+}
+
+// The profile sheets replace fixed-width phone SVGs with HTML graphs. The text
+// must stay legible at a 320px phone, and the failure-rate ruler must place the
+// better (lower) score farther right.
+async function inspectModelProfileMobile() {
+  for (const width of [390, 320]) {
+    await withPage(
+      `model-profile-mobile-${width}`,
+      { width, height: 900 },
+      async (page) => {
+        await page.goto(siteUrl(CANDIDATE_BOARD_ROUTE), {
+          waitUntil: "networkidle0",
+        });
+        await page.waitForFunction(
+          () => document.querySelectorAll("[data-responsive-breakpoint]").length >= 4,
+          { timeout: 30000 },
+        );
+        const report = await page.evaluate(() => {
+          const containers = [
+            ...document.querySelectorAll("[data-responsive-breakpoint]"),
+          ];
+          const sheets = containers.map((container) => {
+            const mobile = container.querySelector('[class*="mobileVariant"]');
+            const visible = getComputedStyle(mobile).display !== "none";
+            const textSizes = [...mobile.querySelectorAll("p, span, li")]
+              .filter(
+                (node) =>
+                  node.children.length === 0 && node.textContent.trim() !== "",
+              )
+              .map((node) => parseFloat(getComputedStyle(node).fontSize));
+            return {
+              visible,
+              minFont: Math.min(...textSizes),
+              scrollWidth: mobile.scrollWidth,
+              clientWidth: mobile.clientWidth,
+            };
+          });
+
+          const failure = [
+            ...document.querySelectorAll("section"),
+          ].find((section) => /Failure rate/i.test(section.textContent));
+          if (!failure) throw new Error("missing failure-rate band");
+          const failureLabels = [
+            ...failure.querySelectorAll("span"),
+          ]
+            .map((span) => span.textContent.trim())
+            .filter((text) => /^\d+%$/.test(text));
+          const rows = [...failure.querySelectorAll("li")].filter((row) =>
+            row.querySelector("[data-marker]"),
+          );
+          const markerAt = (needle) => {
+            const row = rows.find((entry) =>
+              entry.textContent.includes(needle),
+            );
+            if (!row) throw new Error(`missing failure row ${needle}`);
+            return parseFloat(
+              row.querySelector("[data-marker]").style.left,
+            );
+          };
+
+          const mercury = [...document.querySelectorAll("li")].find(
+            (row) =>
+              row.textContent.includes("Mercury 3") &&
+              row.querySelector("[data-range]"),
+          );
+          if (!mercury) throw new Error("missing Mercury value range");
+          const span = mercury.querySelector("[data-range]");
+          const rangeLeft = parseFloat(span.style.left);
+          const rangeWidth = parseFloat(span.style.width);
+
+          return {
+            sheets,
+            failureLabels,
+            better: markerAt("8.0"),
+            worse: markerAt("11.0"),
+            rangeLeft,
+            rangeRight: rangeLeft + rangeWidth,
+          };
+        });
+        for (const sheet of report.sheets) {
+          if (!sheet.visible)
+            throw new Error(`mobile profile sheet hidden at ${width}px`);
+          if (sheet.minFont < 11)
+            throw new Error(
+              `mobile profile text is ${sheet.minFont}px at ${width}px`,
+            );
+          if (sheet.scrollWidth > sheet.clientWidth + 1)
+            throw new Error(
+              `mobile profile sheet overflows at ${width}px: ${sheet.scrollWidth} > ${sheet.clientWidth}`,
+            );
+        }
+        if (
+          report.failureLabels[0] !== "100%" ||
+          report.failureLabels[report.failureLabels.length - 1] !== "0%"
+        )
+          throw new Error(
+            `failure-rate axis is not reversed: ${report.failureLabels.join(", ")}`,
+          );
+        if (!(report.better > report.worse))
+          throw new Error(
+            `failure-rate better score sits left of worse: ${report.better} <= ${report.worse}`,
+          );
+        if (
+          Math.abs(report.rangeLeft - 46.15) > 0.3 ||
+          Math.abs(report.rangeRight - 61.82) > 0.3
+        )
+          throw new Error(
+            `Mercury range span drifted: ${report.rangeLeft}..${report.rangeRight}`,
+          );
       },
     );
   }
@@ -5769,6 +5941,10 @@ async function main() {
     "inspectCandidateBoardTiles",
   );
   await withRetry(() => inspectJobTiles(), "inspectJobTiles");
+  await withRetry(
+    () => inspectModelProfileMobile(),
+    "inspectModelProfileMobile",
+  );
   const responsiveContainers = await inspectResponsiveRoutes(routes);
   if (!responsiveContainers)
     fail("no responsive diagrams found in generated routes");
