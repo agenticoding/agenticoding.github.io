@@ -83,3 +83,74 @@
     display: inline;
   }
 }
+
+/* Phone cards: HTML owns the teaching text, so titles and requirements wrap
+   instead of scaling. The SVG keeps only the tile's illustration. */
+.mobileBoard {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mobileCard {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-top-width: 3px;
+}
+
+.mobileCardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.mobileTitle {
+  margin: 0;
+  color: var(--text-heading);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: var(--lh-sm);
+}
+
+.mobileArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.mobileNeeds {
+  display: grid;
+  gap: var(--space-0h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-body);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-feature-settings: var(--font-mono-features);
+  line-height: var(--lh-sm);
+}
+
+.mobileNeeds li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+}
+
+.mobileNeeds li::before {
+  width: 6px;
+  height: 1px;
+  background: var(--text-muted);
+  content: '';
+  align-self: center;
+}

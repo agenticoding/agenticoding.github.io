@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import clsx from 'clsx';
 
 import { EmojiImage } from './ActorNodes';
+import InlineEmojiImage from './InlineEmojiImage';
 import { DiagramTileSurface } from './DiagramTile';
 import { arrivalBeatKeyframes } from './diagramBeat';
 import { delayStyle } from './diagramMotion';
@@ -53,9 +54,9 @@ const RULE_Y = 124;
 const ROW_PITCH = TILE_HEIGHT + ROW_GAP;
 /** Gutter between the board edge and the outermost tile. */
 const BOARD_PAD = 4;
-const MOBILE_PAD = 10;
-/** Narrowest tile the board draws, so its copy budget is a phone's budget. */
-const MOBILE_WIDTH = JOB_TILE.mobileWidth;
+/** Phone card art width, matching the desktop tile's inner art band. */
+const MOBILE_ART_WIDTH = JOB_TILE.mobileWidth - TILE_PAD * 2;
+const MOBILE_ART_HEIGHT = RULE_Y - ART_TOP;
 
 // A neutral dash, not a verdict glyph: the rows are a list of capabilities, so no
 // row passes or fails. The dash is drawn, not typed, so it stays a mark.
@@ -67,9 +68,6 @@ const REQUIREMENT_PITCH = 22;
 
 const DESKTOP_VIEWBOX = `0 0 ${BOARD_PAD * 2 + 2 * TILE_WIDTH + COLUMN_GAP} ${
   BOARD_PAD * 2 + 2 * TILE_HEIGHT + ROW_GAP
-}`;
-const MOBILE_VIEWBOX = `0 0 ${MOBILE_PAD * 2 + MOBILE_WIDTH} ${
-  MOBILE_PAD * 2 + 4 * TILE_HEIGHT + 3 * ROW_GAP
 }`;
 
 type Box = { x: number; y: number; width: number; height: number };
@@ -89,7 +87,7 @@ export default function FourJobsBoard() {
   return (
     <ResponsiveDiagram
       className={styles.container}
-      breakpoint="40rem"
+      breakpoint="740px"
       mode="container"
       ariaLabel={ARIA_LABEL}
       desktop={<DesktopBoard />}
@@ -165,15 +163,6 @@ function desktopBoxes(): Box[] {
   }));
 }
 
-function mobileBoxes(): Box[] {
-  return JOB_COPY.map((_, index) => ({
-    x: MOBILE_PAD,
-    y: MOBILE_PAD + index * ROW_PITCH,
-    width: MOBILE_WIDTH,
-    height: TILE_HEIGHT,
-  }));
-}
-
 function DesktopBoard() {
   const beatName = useBeatName();
   const boxes = desktopBoxes();
@@ -198,19 +187,56 @@ function DesktopBoard() {
 
 function MobileBoard() {
   const beatName = useBeatName();
-  const boxes = mobileBoxes();
   return (
-    <svg className={styles.diagram} viewBox={MOBILE_VIEWBOX} aria-hidden="true">
+    <>
       <MotionDefs beatName={beatName} />
-      {JOB_COPY.map((job, index) => (
-        <JobTile
-          key={job.id}
-          job={job}
-          box={boxes[index]}
-          beatName={beatName}
-        />
-      ))}
-    </svg>
+      <ul className={styles.mobileBoard}>
+        {JOB_COPY.map((job) => (
+          <MobileJobCard key={job.id} job={job} beatName={beatName} />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function MobileJobCard({ job, beatName }: { job: Job; beatName: string }) {
+  const color = tileToneVars(job.tone);
+  return (
+    <li className={styles.mobileCard} style={{ borderTopColor: color.stroke }}>
+      <div className={styles.mobileCardHead}>
+        <InlineEmojiImage asset={job.icon} size={24} />
+        <p className={styles.mobileTitle}>{job.title}</p>
+      </div>
+      <svg
+        className={styles.mobileArt}
+        viewBox={`0 0 ${MOBILE_ART_WIDTH} ${MOBILE_ART_HEIGHT}`}
+        aria-hidden="true"
+      >
+        {job.id === 'design' ? (
+          <DesignArt width={MOBILE_ART_WIDTH} beatName={beatName} />
+        ) : null}
+        {job.id === 'explain' ? <ExplainArt width={MOBILE_ART_WIDTH} /> : null}
+        {job.id === 'backend' ? (
+          <BackendSessionArt
+            width={MOBILE_ART_WIDTH}
+            tone={job.tone}
+            beatName={beatName}
+          />
+        ) : null}
+        {job.id === 'frontend' ? (
+          <FrontendSessionArt
+            width={MOBILE_ART_WIDTH}
+            tone={job.tone}
+            beatName={beatName}
+          />
+        ) : null}
+      </svg>
+      <ul className={styles.mobileNeeds}>
+        {job.needs.map((need) => (
+          <li key={need}>{need}</li>
+        ))}
+      </ul>
+    </li>
   );
 }
 
