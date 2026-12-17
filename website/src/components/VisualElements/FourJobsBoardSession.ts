@@ -5,7 +5,13 @@
  * layout is two spans: operator → agent and agent → device. The spans are what the
  * drawing needs and what a test can check without a DOM.
  */
+import { DIAGRAM_ICON_SIZE } from './diagramScale.ts';
+import { workingAgentGeometry } from './workingAgentGeometry.ts';
+
 export type SessionDevice = 'rack' | 'phone';
+
+/** Worker-tier actor size shared by the operator and the agent. */
+export const SESSION_ACTOR_SIZE = DIAGRAM_ICON_SIZE.primary;
 
 /** The device's own width: a rack is wide, a phone is narrow. */
 export const DEVICE_WIDTH: Record<SessionDevice, number> = {
@@ -19,9 +25,9 @@ export const SESSION_ART = {
   laneStart: 44,
   /** Half a token plus a gap: the last resting token must clear the next actor. */
   laneEndGap: 14,
-  /** The agent's scaled frame width. The node's frame is centred on its origin, and
-      its gear satellites, not the robot, set that frame. */
-  agentWidth: 48,
+  /** The agent's frame width. The node's frame is centred on its origin, and its
+      gear satellites, not the robot, set that frame. */
+  agentWidth: Math.ceil(workingAgentGeometry(SESSION_ACTOR_SIZE).visualWidth),
 } as const;
 
 /** One lane pair's span, read left to right. */

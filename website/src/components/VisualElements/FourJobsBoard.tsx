@@ -6,7 +6,11 @@ import InlineEmojiImage from './InlineEmojiImage';
 import { DiagramTileSurface } from './DiagramTile';
 import { arrivalBeatKeyframes } from './diagramBeat';
 import { delayStyle } from './diagramMotion';
-import { DIAGRAM_STROKE, DIAGRAM_TOKEN_SIZE } from './diagramScale';
+import {
+  DIAGRAM_ICON_SIZE,
+  DIAGRAM_STROKE,
+  DIAGRAM_TOKEN_SIZE,
+} from './diagramScale';
 import { TILE_LAYOUT, tileToneVars, wrapSvgText } from './diagramTileLayout';
 import { EMOJI } from './emojiAssets';
 import { ResponsiveDiagram } from './ResponsiveDiagram';
@@ -16,6 +20,7 @@ import {
   type WorkingAgentActivation,
 } from './WorkingAgentNode';
 import {
+  SESSION_ACTOR_SIZE,
   sessionLayout,
   type LaneSpan,
   type SessionBox,
@@ -204,7 +209,7 @@ function MobileJobCard({ job, beatName }: { job: Job; beatName: string }) {
   return (
     <li className={styles.mobileCard} style={{ borderTopColor: color.stroke }}>
       <div className={styles.mobileCardHead}>
-        <InlineEmojiImage asset={job.icon} size={24} />
+        <InlineEmojiImage asset={job.icon} size={DIAGRAM_ICON_SIZE.secondary} />
         <p className={styles.mobileTitle}>{job.title}</p>
       </div>
       <svg
@@ -277,7 +282,7 @@ function JobTile({
         asset={job.icon}
         x={box.x + TILE_PAD}
         y={box.y + 17}
-        size={24}
+        size={DIAGRAM_ICON_SIZE.secondary}
       />
       <text
         x={box.x + TILE_PAD + 34}
@@ -705,7 +710,6 @@ function ArcBall({ arc }: { arc: Arc }) {
 // The horizontal budget lives in `FourJobsBoardSession`, where the geometry test
 // reads it without a DOM.
 
-const OPERATOR_SIZE = 32;
 /** Centred on the two lanes below. */
 const OPERATOR_Y = 18;
 /** Rails sit close to the band's edges so their tokens, which ride beside each
@@ -734,11 +738,6 @@ const DEVICE_INSET = 3;
     ever pulse together. */
 const DEVICE_BEAT_MS = 2740;
 
-/** The agent's robot size. The gear satellites scale with it. */
-const AGENT_SIZE = 48;
-/** The robot renders at the operator's size, so the two actors read at one weight.
-    The gears ride ~15% wider than the robot, well inside `SESSION_ART.agentWidth`. */
-const AGENT_SCALE = OPERATOR_SIZE / AGENT_SIZE;
 /** The node's origin is the robot's ink centre, so this centres the robot on the band. */
 const AGENT_Y = 34;
 /** Turns for the working middle of the clock, then holds. A delay would shift the
@@ -822,7 +821,7 @@ function SessionArt({
         asset={EMOJI.operator}
         x={0}
         y={OPERATOR_Y}
-        size={OPERATOR_SIZE}
+        size={SESSION_ACTOR_SIZE}
       />
       <SessionLanes box={box} tone={tone} tokens={tokens} />
       <SessionAgent x={box.agentX} />
@@ -920,11 +919,15 @@ function SessionLanes({
   );
 }
 
-/** Scaled from the robot's size, so the gears follow it without shrinking the lanes. */
 function SessionAgent({ x }: { x: number }) {
   return (
-    <g transform={`translate(${x} ${AGENT_Y}) scale(${AGENT_SCALE})`}>
-      <WorkingAgentNode x={0} y={0} size={AGENT_SIZE} activation={AGENT_SPIN} />
+    <g transform={`translate(${x} ${AGENT_Y})`}>
+      <WorkingAgentNode
+        x={0}
+        y={0}
+        size={SESSION_ACTOR_SIZE}
+        activation={AGENT_SPIN}
+      />
     </g>
   );
 }

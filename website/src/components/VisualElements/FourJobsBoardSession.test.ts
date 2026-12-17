@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { DIAGRAM_ICON_SIZE } from './diagramScale.ts';
 import { JOB_TILE } from './FourJobsBoardCopy.ts';
 import {
   DEVICE_WIDTH,
+  SESSION_ACTOR_SIZE,
   SESSION_ART,
   sessionLayout,
   type SessionDevice,
@@ -22,6 +24,11 @@ const ART_WIDTHS = [JOB_TILE.mobileWidth, JOB_TILE.desktopWidth].map(
 /** Below this the token train fuses: three units at a third of the lane each. */
 const MIN_LANE = 64;
 const AGENT_HALF = SESSION_ART.agentWidth / 2;
+
+test('both actors use a sanctioned icon tier and clear the first lane', () => {
+  assert.ok(Object.values(DIAGRAM_ICON_SIZE).includes(SESSION_ACTOR_SIZE));
+  assert.ok(SESSION_ART.laneStart >= SESSION_ACTOR_SIZE);
+});
 
 test('the agent takes the tile centre, between the operator and the device', () => {
   for (const width of ART_WIDTHS) {
