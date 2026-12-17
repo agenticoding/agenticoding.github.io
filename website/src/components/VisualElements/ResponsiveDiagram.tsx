@@ -16,7 +16,9 @@ export const RESPONSIVE_DIAGRAM_BREAKPOINTS = [
   '700px',
   '704px',
   '720px',
+  '740px',
   '768px',
+  '860px',
 ] as const;
 
 export type ResponsiveDiagramBreakpoint =

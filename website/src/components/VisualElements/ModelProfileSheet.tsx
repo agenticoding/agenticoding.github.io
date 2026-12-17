@@ -12,7 +12,7 @@ type ModelProfileSheetProps = {
   ariaLabel: string;
   /** Desktop drawing, at its own design width. */
   desktop: ReactNode;
-  /** Phone grammar: a different drawing, not a smaller one. */
+  /** Phone layout: reflowing HTML that keeps the graph grammar. */
   mobile: ReactNode;
   /** Text that carries every number for a reader who cannot see the drawing. */
   table: ReactNode;
@@ -30,7 +30,7 @@ export default function ModelProfileSheet({
   return (
     <div className={styles.container}>
       <ResponsiveDiagram
-        breakpoint="768px"
+        breakpoint="860px"
         mode="container"
         ariaLabel={ariaLabel}
         desktop={desktop}
