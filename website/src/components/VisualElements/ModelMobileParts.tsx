@@ -20,17 +20,7 @@ export function ModelLogo({
   provider: string;
   size?: number;
 }) {
-  return (
-    <svg
-      className={styles.logo}
-      width={size}
-      height={size}
-      viewBox={`0 0 ${size} ${size}`}
-      aria-hidden="true"
-    >
-      <ProviderMark provider={provider} size={size} />
-    </svg>
-  );
+  return <ProviderMark provider={provider} size={size} />;
 }
 
 /** One hairline per job, in the sheet's slot order, so a board still reads by

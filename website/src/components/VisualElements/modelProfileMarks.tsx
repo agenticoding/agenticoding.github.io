@@ -4,6 +4,10 @@
  * marks, so the primitives live here and no sheet owns them.
  */
 import clsx from 'clsx';
+import AnthropicLogo from '../../../static/img/model-logos/anthropic.svg';
+import DeepSeekLogo from '../../../static/img/model-logos/deepseek.svg';
+import InceptionLogo from '../../../static/img/model-logos/inception.svg';
+import OpenAILogo from '../../../static/img/model-logos/openai.svg';
 
 import {
   type BenchmarkUnit,
@@ -36,11 +40,13 @@ export const SPEED_PROVENANCE: Record<SpeedTag, string> = {
 /** Dagger on the one reading a gateway did not measure. */
 const VENDOR_SUFFIX: Record<SpeedTag, string> = { G: '', V: '\u2020' };
 
-const PROVIDER_LOGO: Record<string, string> = {
-  Anthropic: styles.anthropic,
-  OpenAI: styles.openai,
-  DeepSeek: styles.deepseek,
-  Inception: styles.inception,
+/** Inline SVGs carry `fill="currentColor"`; CSS masks on SVG shapes are
+ * ignored by WebKit, which painted the fallback rect as a solid square. */
+const PROVIDER_LOGO: Record<string, typeof AnthropicLogo> = {
+  Anthropic: AnthropicLogo,
+  OpenAI: OpenAILogo,
+  DeepSeek: DeepSeekLogo,
+  Inception: InceptionLogo,
 };
 
 /** One label for every place a speed prints, so the dagger cannot drift. */
@@ -69,21 +75,29 @@ export function ProviderMark({
   provider: string;
   size: number;
 }) {
-  const logo = PROVIDER_LOGO[provider];
-  if (!logo) {
+  const Logo = PROVIDER_LOGO[provider];
+  if (Logo) {
     return (
-      <text className={styles.monogram} fontSize={size * 0.62} y={size * 0.85}>
-        {provider.slice(0, 2).toUpperCase()}
-      </text>
+      <Logo
+        className={styles.logo}
+        width={size}
+        height={size}
+        aria-hidden="true"
+      />
     );
   }
   return (
-    <rect
-      className={clsx(styles.logo, logo)}
+    <svg
+      className={styles.logo}
       width={size}
       height={size}
+      viewBox={`0 0 ${size} ${size}`}
       aria-hidden="true"
-    />
+    >
+      <text className={styles.monogram} fontSize={size * 0.62} y={size * 0.85}>
+        {provider.slice(0, 2).toUpperCase()}
+      </text>
+    </svg>
   );
 }
 

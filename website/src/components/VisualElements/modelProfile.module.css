@@ -133,33 +133,9 @@
 }
 
 .logo {
-  fill: var(--text-heading);
-  mask-position: center;
-  mask-repeat: no-repeat;
-  mask-size: contain;
-  -webkit-mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-}
-
-.anthropic {
-  mask-image: url('/img/model-logos/anthropic.svg');
-  -webkit-mask-image: url('/img/model-logos/anthropic.svg');
-}
-
-.openai {
-  mask-image: url('/img/model-logos/openai.svg');
-  -webkit-mask-image: url('/img/model-logos/openai.svg');
-}
-
-.deepseek {
-  mask-image: url('/img/model-logos/deepseek.svg');
-  -webkit-mask-image: url('/img/model-logos/deepseek.svg');
-}
-
-.inception {
-  mask-image: url('/img/model-logos/inception.svg');
-  -webkit-mask-image: url('/img/model-logos/inception.svg');
+  display: block;
+  flex: none;
+  color: var(--text-heading);
 }
 
 .monogram {
