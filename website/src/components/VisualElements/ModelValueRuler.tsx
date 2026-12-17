@@ -27,6 +27,7 @@ import {
   TickMark,
 } from './modelProfileMarks';
 import { BandTitle, SheetAxis } from './ModelSheetParts';
+import { ModelLogo, MobileAxis, MobileTrack } from './ModelMobileParts';
 import {
   ModelHoverBand,
   ModelInk,
@@ -34,9 +35,10 @@ import {
   type ModelAnchor,
   type ModelFocus,
 } from './modelSheetFocus';
-import { MOBILE_SHEET, SHEET } from './modelSheetGeometry';
+import { SHEET } from './modelSheetGeometry';
 import sheetStyles from './ModelProfileSheet.module.css';
 import styles from './modelProfile.module.css';
+import mobileStyles from './modelProfileMobile.module.css';
 
 // One sheet, one ruler: what a dollar spent on index tasks buys. Token rates and
 // generation speeds live on the candidate cards, where each number names its
@@ -59,16 +61,6 @@ const DESKTOP = {
   axisY: SHEET.axisY,
   laneTop: 94,
   laneH: 56,
-} as const;
-
-const MOBILE = {
-  width: MOBILE_SHEET.width,
-  plotX: MOBILE_SHEET.plotX,
-  plotRight: MOBILE_SHEET.plotRight,
-  height: 272,
-  bandY: 40,
-  rowTop: 88,
-  rowH: 52,
 } as const;
 
 /** One scale, shared by the axis and every mark on it. */
@@ -309,9 +301,16 @@ function DesktopSheet() {
   );
 }
 
-/** A phone has no room for a tick, its quotient and its two inputs beside the
- * lane name, so the reading becomes two lines: value, then its arithmetic. */
-function MobileRow({ card, y }: { card: ModelCardData; y: number }) {
+const valuePercent = (value: number) => linearScale(VALUE_DOMAIN)(value) * 100;
+
+// The phone sheet keeps the ruler: one shared scale, one marker or span per
+// model. HTML reflows at any width, so the type never scales below legibility.
+const MOBILE_TICKS = VALUE_TICKS.map((value) => ({
+  percent: valuePercent(value),
+  label: String(value),
+}));
+
+function MobileRow({ card }: { card: ModelCardData }) {
   const range = pointsPerDollarRange(card);
   const value = pointsPerDollar(card);
   const printed =
@@ -320,56 +319,50 @@ function MobileRow({ card, y }: { card: ModelCardData; y: number }) {
       : value === undefined
         ? ABSENT_VALUE
         : formatPoints(value);
+  const hasReading = value !== undefined || range !== undefined;
   return (
-    <g>
-      <g transform={`translate(0 ${y - 8})`}>
-        <ProviderMark provider={card.provider} size={10} />
-      </g>
-      <text className={styles.rowLabel} x={14} y={y}>
-        {card.shortName}
-      </text>
-      <text
-        className={
-          value === undefined && range === undefined
-            ? styles.absent
-            : styles.markLabel
-        }
-        x={MOBILE.plotRight}
-        y={y}
-        textAnchor="end"
-      >
-        {printed}
-      </text>
-      {value === undefined && range === undefined ? null : (
-        <text
-          className={styles.detail}
-          x={MOBILE.plotRight}
-          y={y + 15}
-          textAnchor="end"
+    <li className={mobileStyles.row}>
+      <div className={mobileStyles.rowHead}>
+        <ModelLogo provider={card.provider} size={14} />
+        <span className={mobileStyles.modelName}>{card.shortName}</span>
+        <span
+          className={clsx(
+            mobileStyles.value,
+            !hasReading && mobileStyles.absent
+          )}
         >
-          {pointsInputs(card)}
-        </text>
-      )}
-    </g>
+          {printed}
+        </span>
+      </div>
+      {hasReading ? (
+        <p className={mobileStyles.detail}>{pointsInputs(card)}</p>
+      ) : null}
+      {hasReading ? (
+        <MobileTrack
+          ticks={MOBILE_TICKS}
+          markerPercent={value === undefined ? undefined : valuePercent(value)}
+          range={
+            range === undefined
+              ? undefined
+              : ([valuePercent(range[0]), valuePercent(range[1])] as const)
+          }
+        />
+      ) : null}
+    </li>
   );
 }
 
 function MobileSheet() {
   return (
-    <svg
-      className={clsx(sheetStyles.sheet, sheetStyles.mobileSheet)}
-      viewBox={`0 0 ${MOBILE.width} ${MOBILE.height}`}
-      aria-hidden="true"
-    >
-      <BandTitle y={MOBILE.bandY}>{VALUE_TITLE}</BandTitle>
-      {MODEL_CARDS.map((card, index) => (
-        <MobileRow
-          key={card.id}
-          card={card}
-          y={MOBILE.rowTop + index * MOBILE.rowH}
-        />
-      ))}
-    </svg>
+    <div className={mobileStyles.sheet}>
+      <p className={mobileStyles.bandTitle}>{VALUE_TITLE}</p>
+      <MobileAxis ticks={MOBILE_TICKS} />
+      <ul className={mobileStyles.rows}>
+        {MODEL_CARDS.map((card) => (
+          <MobileRow key={card.id} card={card} />
+        ))}
+      </ul>
+    </div>
   );
 }
 

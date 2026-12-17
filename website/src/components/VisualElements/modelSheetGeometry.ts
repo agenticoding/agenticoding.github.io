@@ -33,11 +33,3 @@ export const JOB_TICKS = {
    * its own scale (a rating, or a reversed range) runs long. */
   mobileGap: 14,
 } as const;
-
-export const MOBILE_SHEET = {
-  width: 360,
-  plotX: 8,
-  plotRight: 352,
-  keyY: 14,
-  titleY: 40,
-} as const;

@@ -1,0 +1,249 @@
+.sheet {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--text-body);
+  font-family: var(--font-body);
+  font-feature-settings: var(--font-mono-features);
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-0h) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono-spec);
+  font-size: var(--text-xs);
+  line-height: var(--lh-sm);
+}
+
+.keyItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 18px;
+}
+
+.band {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.band + .band {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-default);
+}
+
+.bandTitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono-spec);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: var(--lh-sm);
+  text-transform: uppercase;
+}
+
+.bandNote {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.board {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.boardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.boardLabel {
+  color: var(--text-heading);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: var(--lh-sm);
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-family: var(--font-mono-spec);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-tight);
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rowHead {
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.modelName {
+  color: var(--text-heading);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--lh-sm);
+}
+
+.value {
+  margin-left: auto;
+  color: var(--text-heading);
+  font-family: var(--font-mono-spec);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-sm);
+}
+
+.detail {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-sm);
+}
+
+.absent {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.trackWrap {
+  position: relative;
+  height: 18px;
+  min-width: 0;
+}
+
+.trackLine {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--border-default);
+}
+
+.gridTick {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 1px;
+  background: var(--border-subtle);
+}
+
+.marker {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+}
+
+.rangeSpan {
+  position: absolute;
+  top: 50%;
+  height: 0;
+  border-top: 2px solid var(--text-heading);
+  transform: translateY(-50%);
+}
+
+.rangeSpan::before,
+.rangeSpan::after {
+  position: absolute;
+  top: -5px;
+  width: 1px;
+  height: 10px;
+  background: var(--text-heading);
+  content: '';
+}
+
+.rangeSpan::before {
+  left: 0;
+}
+
+.rangeSpan::after {
+  right: 0;
+}
+
+.square,
+.marker {
+  box-sizing: border-box;
+}
+
+.square {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+}
+
+.solid {
+  background: var(--text-heading);
+}
+
+.open {
+  background: var(--surface-page);
+  border: 1px solid var(--text-heading);
+}
+
+.marker.solid {
+  border: 0;
+}
+
+.marker.open {
+  border-width: 1.2px;
+}
+
+.jobTicks {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  flex: none;
+}
+
+.jobTick {
+  display: inline-block;
+  width: 3px;
+  height: 8px;
+  flex: none;
+}
+
+.logo {
+  display: block;
+  flex: none;
+}

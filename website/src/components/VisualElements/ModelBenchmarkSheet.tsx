@@ -1,10 +1,11 @@
 import clsx from 'clsx';
 
 import { EmojiImage } from './ActorNodes';
+import InlineEmojiImage from './InlineEmojiImage';
 import { jobsPresent, type JobId } from './benchmarkJobs.ts';
 import ModelProfileSheet, { BoardScoreTable } from './ModelProfileSheet';
 import { BOARD_EMOJI } from './modelProfileEmoji';
-import { JOB_TICKS, MOBILE_SHEET, SHEET } from './modelSheetGeometry';
+import { JOB_TICKS, SHEET } from './modelSheetGeometry';
 import {
   boardScale,
   boardTicks,
@@ -41,6 +42,14 @@ import {
   SheetValue,
 } from './ModelSheetParts';
 import {
+  ModelLogo,
+  MobileAxis,
+  MobileJobTicks,
+  MobileSheetKey,
+  MobileTrack,
+  type MobileTick,
+} from './ModelMobileParts';
+import {
   ModelHoverBand,
   ModelInk,
   useModelFocus,
@@ -49,6 +58,7 @@ import {
 } from './modelSheetFocus';
 import sheetStyles from './ModelProfileSheet.module.css';
 import styles from './modelProfile.module.css';
+import mobileStyles from './modelProfileMobile.module.css';
 
 // Two bands, one rule: a board two or more cards ran is a comparison; a board one
 // card ran is a claim. Coding gets the first sheet because it holds the most
@@ -76,14 +86,6 @@ const GRID_TOP_GAP = SHEET.gridTop - SHEET.axisY;
 const CLAIM_TITLE_GAP = 40;
 const CLAIM_AXIS_GAP = 14;
 const CLAIM_TOP_GAP = 32;
-
-const MOBILE_TOP = 72;
-/** Bar span on a phone. Ends short of the right-aligned value column, which
- * holds the score and its earlier-generation mark without touching the bar. */
-const MOBILE_BAR_MAX = 168;
-const MOBILE_CLAIM_GAP = 24;
-const MOBILE_CLAIM_TITLE_GAP = 22;
-const MOBILE_CLAIM_ROW_H = 20;
 
 type SharedBandLayout = {
   kind: SharedBand['kind'];
@@ -484,135 +486,132 @@ function DesktopBand({
   );
 }
 
-type MobileGroup = {
-  board: PlottedBoard;
-  labelY: number;
-  bars: { mark: PlottedBoard['marks'][number]; y: number; width: number }[];
-};
-
-/** Stacked cards on a phone cannot show one ruler, so each marked card becomes a
- * bar from the row's own origin. The group label names the scale. A failure-rate
- * row keeps its printed value as the bar's length and anchors the bar at the
- * right, so a better score sits further right here too. */
-function mobileGroup(
-  board: PlottedBoard,
-  startY: number
-): { group: MobileGroup; nextY: number } {
-  const better = (a: PlottedBoard['marks'][number], b: typeof a) =>
-    board.lowerIsBetter ? a.value - b.value : b.value - a.value;
-  const marks = [...board.marks].sort(better);
-  const scale = boardScale(board, 0, 1);
-  const group: MobileGroup = {
-    board,
-    labelY: startY,
-    bars: marks.map((mark, index) => ({
-      mark,
-      y: startY + 18 + index * 16,
-      width: Math.max(scale(mark.value) * MOBILE_BAR_MAX, 2),
-    })),
-  };
-  return {
-    group,
-    nextY: startY + 16 + marks.length * 16 + 10,
-  };
+/** Board ticks in drawn order. A failure-rate board prints its descending
+ * range, so the better end stays on the right. */
+function mobileTicks(board: PlottedBoard, percent: boolean): MobileTick[] {
+  const at = boardScale(board, 0, 100);
+  const fractions = percent ? PERCENT_FRACTIONS : ([0, 0.5, 1] as const);
+  return boardTicks(board, fractions).map((value) => ({
+    percent: at(value),
+    label: percent ? `${value}%` : String(value),
+  }));
 }
 
-function MobileGroupRow({
-  group,
-  barX,
-  present,
+function MobileModelRow({
+  board,
+  mark,
+  ticks,
 }: {
-  group: MobileGroup;
-  barX: number;
-  present: readonly JobId[];
+  board: PlottedBoard;
+  mark: PlottedBoard['marks'][number];
+  ticks: readonly MobileTick[];
 }) {
-  const { board, labelY, bars } = group;
-  // A row whose ruler differs from the stack's title names its own scale, so the
-  // descending range is the cue that a lower score is the better one.
-  const name =
-    board.unit === 'elo' || board.lowerIsBetter
-      ? `${board.label} · ${domainLabel(board)}`
-      : board.label;
-  const barLeft = barX + 72;
-  const barRight = barLeft + MOBILE_BAR_MAX;
+  const position = boardScale(board, 0, 100)(mark.value);
   return (
-    <g>
-      <text className={styles.rowLabel} x={0} y={labelY}>
-        {name}
-      </text>
-      <JobTicks
-        jobs={board.jobs}
-        present={present}
-        x={textWidth(name, 11) + JOB_TICKS.mobileGap}
-        baseline={labelY}
-      />
-      {bars.map(({ mark, y, width }) => (
-        <g key={mark.id}>
-          <Square x={barX - 12} y={y - 4} tag={mark.tag} />
-          <g transform={`translate(${barX} ${y - 8})`}>
-            <ProviderMark provider={mark.provider} size={LOGO_SIZE} />
-          </g>
-          <text className={styles.detail} x={barX + LOGO_SPAN} y={y}>
-            {mark.mark}
-          </text>
-          <rect
-            className={styles.bar}
-            x={board.lowerIsBetter ? barRight - width : barLeft}
-            y={y - 5}
-            width={width}
-            height={5}
-          />
-          <text
-            className={styles.markLabel}
-            x={MOBILE_SHEET.plotRight}
-            y={y}
-            textAnchor="end"
-          >
-            {scoreText(
-              mark.value,
-              board.unit,
-              mark.earlierGeneration !== undefined
-            )}
-          </text>
-        </g>
-      ))}
-    </g>
+    <li className={mobileStyles.row}>
+      <div className={mobileStyles.rowHead}>
+        <ModelLogo provider={mark.provider} size={14} />
+        <span className={mobileStyles.modelName}>{mark.mark}</span>
+        <span className={mobileStyles.value}>
+          {scoreText(
+            mark.value,
+            board.unit,
+            mark.earlierGeneration !== undefined
+          )}
+        </span>
+      </div>
+      <MobileTrack ticks={ticks} markerPercent={position} tag={mark.tag} />
+    </li>
   );
 }
 
-function MobileClaimRow({
+function MobileBoardGroup({
   board,
-  y,
+  ticks,
   present,
-  valueRight,
 }: {
   board: PlottedBoard;
-  y: number;
+  ticks: readonly MobileTick[];
   present: readonly JobId[];
-  valueRight: number;
 }) {
-  const mark = board.marks[0];
-  const value = valueLabel(mark, board.unit);
   return (
-    <g>
-      <EmojiImage asset={BOARD_EMOJI[board.id]} x={0} y={y - 8} size={10} />
-      <text className={styles.rowLabel} x={13} y={y + 3}>
-        {board.label}
-      </text>
-      <JobTicks
-        jobs={board.jobs}
-        present={present}
-        x={13 + textWidth(board.label, 11) + JOB_TICKS.mobileGap}
-        baseline={y + 3}
-      />
-      <Square x={valueLogoX(value, valueRight) - 12} y={y} tag={mark.tag} />
-      <SheetValue
-        right={valueRight}
-        y={y}
-        provider={mark.provider}
-        text={value}
-      />
-    </g>
+    <div className={mobileStyles.board}>
+      <div className={mobileStyles.boardHeader}>
+        <InlineEmojiImage asset={BOARD_EMOJI[board.id]} size={16} />
+        <span className={mobileStyles.boardLabel}>{board.label}</span>
+        {present.length > 0 ? (
+          <MobileJobTicks jobs={board.jobs} present={present} />
+        ) : null}
+      </div>
+      <ul className={mobileStyles.rows}>
+        {board.marks.map((mark) => (
+          <MobileModelRow
+            key={mark.id}
+            board={board}
+            mark={mark}
+            ticks={ticks}
+          />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function MobileBenchmarkBand({
+  band,
+  present,
+}: {
+  band: SharedBand;
+  present: readonly JobId[];
+}) {
+  const board = band.boards[0];
+  const percent = band.kind !== 'elo';
+  const ticks = mobileTicks(board, percent);
+  return (
+    <section className={mobileStyles.band}>
+      <p className={mobileStyles.bandTitle}>{BAND_TITLE[band.kind]}</p>
+      {band.kind === 'failure' ? (
+        <p className={mobileStyles.bandNote}>
+          Lower is better. The axis runs right to the better score.
+        </p>
+      ) : null}
+      <MobileAxis ticks={ticks} />
+      {band.boards.map((board) => (
+        <MobileBoardGroup
+          key={board.id}
+          board={board}
+          ticks={ticks}
+          present={present}
+        />
+      ))}
+    </section>
+  );
+}
+
+function MobileClaimBand({
+  claims,
+  present,
+}: {
+  claims: readonly PlottedBoard[];
+  present: readonly JobId[];
+}) {
+  const ticks = mobileTicks(claims[0], true);
+  return (
+    <section className={mobileStyles.band}>
+      <p className={mobileStyles.bandTitle}>{CLAIM_TITLE}</p>
+      <p className={mobileStyles.bandNote}>
+        One card each. These rows are claims, not comparisons.
+      </p>
+      <MobileAxis ticks={ticks} />
+      {claims.map((board) => (
+        <MobileBoardGroup
+          key={board.id}
+          board={board}
+          ticks={ticks}
+          present={present}
+        />
+      ))}
+    </section>
   );
 }
 
@@ -625,65 +624,14 @@ function MobileBand({
   claims: readonly PlottedBoard[];
   present: readonly JobId[];
 }) {
-  const percent = shared.find(
-    (board) => board.unit === 'percent' && !board.lowerIsBetter
-  );
-  if (!percent) {
-    throw new Error('ModelBenchmarkSheet: a sheet needs a percent band');
-  }
-  const wraps = keyLayout({
-    jobs: present,
-    width: MOBILE_SHEET.width,
-    markSize: MARK_SIZE,
-  }).wraps;
-  const sharedTitleY = wraps ? 54 : 40;
-  let y = MOBILE_TOP;
-  const groups: MobileGroup[] = [];
-  // Desktop band order, so a phone reads the bands the same way round.
-  for (const board of sharedBands(shared).flatMap((band) => band.boards)) {
-    const placed = mobileGroup(board, y);
-    groups.push(placed.group);
-    y = placed.nextY;
-  }
-  const claimsTitleY = y + MOBILE_CLAIM_GAP;
-  const claimsRowTop = claimsTitleY + MOBILE_CLAIM_TITLE_GAP;
-  const height = claimsRowTop + (claims.length - 1) * MOBILE_CLAIM_ROW_H + 14;
   return (
-    <svg
-      className={clsx(sheetStyles.sheet, sheetStyles.mobileSheet)}
-      viewBox={`0 0 ${MOBILE_SHEET.width} ${height}`}
-      aria-hidden="true"
-    >
-      <SheetKey
-        y={MOBILE_SHEET.keyY}
-        width={MOBILE_SHEET.width}
-        jobs={present}
-        earlier={hasEarlier(shared, claims)}
-      />
-      <BandTitle y={sharedTitleY}>
-        {`Two or more cards · ${domainLabel(percent)}`}
-      </BandTitle>
-      {groups.map((group) => (
-        <MobileGroupRow
-          key={group.board.id}
-          group={group}
-          barX={68}
-          present={present}
-        />
+    <div className={mobileStyles.sheet}>
+      <MobileSheetKey jobs={present} earlier={hasEarlier(shared, claims)} />
+      {sharedBands(shared).map((band) => (
+        <MobileBenchmarkBand key={band.kind} band={band} present={present} />
       ))}
-      <BandTitle y={claimsTitleY}>
-        {`One card only · ${domainLabel(claims[0])}`}
-      </BandTitle>
-      {claims.map((board, index) => (
-        <MobileClaimRow
-          key={board.id}
-          board={board}
-          y={claimsRowTop + index * MOBILE_CLAIM_ROW_H}
-          present={present}
-          valueRight={MOBILE_SHEET.plotRight}
-        />
-      ))}
-    </svg>
+      <MobileClaimBand claims={claims} present={present} />
+    </div>
   );
 }
 

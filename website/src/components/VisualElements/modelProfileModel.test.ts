@@ -34,7 +34,7 @@ import {
   textWidth,
 } from './modelProfileModel.ts';
 import { jobsPresent } from './benchmarkJobs.ts';
-import { JOB_TICKS, MOBILE_SHEET, SHEET } from './modelSheetGeometry.ts';
+import { JOB_TICKS, SHEET } from './modelSheetGeometry.ts';
 
 test('the ledger splits every board into a comparison or a single claim', () => {
   assert.deepEqual(
@@ -467,26 +467,22 @@ test('a label is held inside the plot while its mark keeps its place', () => {
   assert.equal(clampLabelCenter(150, 60, 0, 300), 150);
 });
 
-test('each sheet key includes its jobs at phone and desktop widths', () => {
+test('each sheet key includes its jobs at desktop width', () => {
   for (const id of ['coding', 'other'] as const) {
     const sheet = sheetBoards(id);
     const jobs = jobsPresent([...sheet.shared, ...sheet.claims]);
-    for (const width of [MOBILE_SHEET.width, SHEET.width]) {
-      const layout = keyLayout({ jobs, width, markSize: 8, earlier: true });
-      assert.deepEqual(
-        layout.items.map((item) => item.job),
-        jobs
-      );
-      assert.ok(layout.earlierTextX !== undefined, `${id}: earlier key item`);
-      const earlierEnd = layout.earlierTextX + textWidth(EARLIER_KEY, 9.5);
-      assert.ok(earlierEnd <= width, `${id}: earlier key overflows`);
-      for (const item of layout.items) {
-        const end = item.x + JOB_TICKS.width + 4 + textWidth(item.label, 9.5);
-        assert.ok(
-          item.x >= 0 && end <= width,
-          `${id}: ${item.label} overflows`
-        );
-      }
+    const width = SHEET.width;
+    const layout = keyLayout({ jobs, width, markSize: 8, earlier: true });
+    assert.deepEqual(
+      layout.items.map((item) => item.job),
+      jobs
+    );
+    assert.ok(layout.earlierTextX !== undefined, `${id}: earlier key item`);
+    const earlierEnd = layout.earlierTextX + textWidth(EARLIER_KEY, 9.5);
+    assert.ok(earlierEnd <= width, `${id}: earlier key overflows`);
+    for (const item of layout.items) {
+      const end = item.x + JOB_TICKS.width + 4 + textWidth(item.label, 9.5);
+      assert.ok(item.x >= 0 && end <= width, `${id}: ${item.label} overflows`);
     }
   }
 });
