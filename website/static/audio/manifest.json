@@ -918,6 +918,156 @@
         }
       ]
     },
+    "how-agents-work": {
+      "file": "how-agents-work.mp3",
+      "modelId": "google/gemini-3.8-flash-tts",
+      "speakers": {
+        "alex": "Kore",
+        "sam": "Charon"
+      },
+      "narrationHash": "657177623a39a19b771af71371f4dc333f5309ff3c5eab8586d8a967ae90a596",
+      "durationMs": 222760,
+      "sampleRate": 44100,
+      "bitrateKbps": 64,
+      "lufs": -20.4,
+      "truePeakDb": -3.5,
+      "marks": [
+        {
+          "startMs": 0,
+          "endMs": 2420,
+          "segmentId": "t0",
+          "label": "Agents Demystified",
+          "anchor": {
+            "kind": "heading",
+            "id": null
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 2420,
+          "endMs": 20470,
+          "segmentId": "t1",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": null
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 20470,
+          "endMs": 45010,
+          "segmentId": "t2",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": null
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 45010,
+          "endMs": 54270,
+          "segmentId": "t3",
+          "label": "sam",
+          "anchor": {
+            "kind": "heading",
+            "id": null
+          },
+          "speaker": "sam"
+        },
+        {
+          "startMs": 54270,
+          "endMs": 74770,
+          "segmentId": "t4",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "the-agent-loop"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 74770,
+          "endMs": 115590,
+          "segmentId": "t5",
+          "label": "alex",
+          "anchor": {
+            "kind": "figure",
+            "index": 0
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 115590,
+          "endMs": 126170,
+          "segmentId": "t6",
+          "label": "sam",
+          "anchor": {
+            "kind": "figure",
+            "index": 0
+          },
+          "speaker": "sam"
+        },
+        {
+          "startMs": 126170,
+          "endMs": 141870,
+          "segmentId": "t7",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "the-agent-loop"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 141870,
+          "endMs": 173810,
+          "segmentId": "t8",
+          "label": "alex",
+          "anchor": {
+            "kind": "code",
+            "index": 0,
+            "headingId": "the-agent-loop"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 173810,
+          "endMs": 187320,
+          "segmentId": "t9",
+          "label": "sam",
+          "anchor": {
+            "kind": "code",
+            "index": 0,
+            "headingId": "the-agent-loop"
+          },
+          "speaker": "sam"
+        },
+        {
+          "startMs": 187320,
+          "endMs": 205770,
+          "segmentId": "t10",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "the-agent-loop"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 205770,
+          "endMs": 222760,
+          "segmentId": "t11",
+          "label": "sam",
+          "anchor": {
+            "kind": "heading",
+            "id": "the-agent-loop"
+          },
+          "speaker": "sam"
+        }
+      ]
+    },
     "how-llms-work": {
       "file": "how-llms-work.mp3",
       "modelId": "google/gemini-3.8-flash-tts",

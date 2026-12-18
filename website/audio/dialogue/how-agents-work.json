@@ -1,0 +1,72 @@
+{
+  "chapterId": "how-agents-work",
+  "sourceHash": "4b14d1898b946ef40476ea8f57af198492a7c77df1628928ea85ce1d2592cb27",
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": null },
+      "text": "Before we talk about agents, pin down what the model actually is. It takes everything you hand it and predicts what comes next. It can emit prose, code, a reasoning trace, or a tool-call-shaped proposal, but it is still just predicting tokens from whatever context it received."
+    },
+    {
+      "id": "t2",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": null },
+      "text": "Around that one call sits the agent. It assembles the context, chooses which tools the model may touch, reads the model's structured output, runs the actions you approve, records what happened as new observations, and then decides whether to keep going. The model, call it the LLM, is the probabilistic half. The agent is the deterministic layer around it."
+    },
+    {
+      "id": "t3",
+      "speaker": "sam",
+      "anchor": { "kind": "heading", "id": null },
+      "text": "So the same model can behave like two completely different systems depending on what surrounds it. The wrapper isn't plumbing, it's the product."
+    },
+    {
+      "id": "t4",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": "the-agent-loop" },
+      "text": "Now the loop itself. This is not a cognitive cycle, nothing thinks in here. It's an ordinary application loop around repeated model calls. Each pass prepares the input context, gets the model's output, validates that output, performs any approved side effect, and serializes the result back into the next context."
+    },
+    {
+      "id": "t5",
+      "speaker": "alex",
+      "anchor": { "kind": "figure", "index": 0 },
+      "text": "Here is that loop as a sequence. First, assemble the context: the task, the repository, the tools, and everything you have observed so far. Second, call the model. It proposes the next move, a response or a structured action. Third, validate that proposal against the schema, the policy, the budget, and the permissions. Fourth, run the action outside the model, execute the tool, the command, the edit. Fifth, add the result back into the context as a new observation. Sixth, decide whether to continue. If the work is done, exit with a final answer. Otherwise, go around again."
+    },
+    {
+      "id": "t6",
+      "speaker": "sam",
+      "anchor": { "kind": "figure", "index": 0 },
+      "text": "So the model is only ever asked one question at a time. Everything that makes the answer usable, the checks, the permissions, the tool execution, the stopping rules, lives in the loop around it."
+    },
+    {
+      "id": "t7",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": "the-agent-loop" },
+      "text": "Once you see the loop as context flow, the boundary becomes explicit. The model only predicts the next token sequence. The harness owns the validation, the execution, the observation capture, the stopping conditions, and the budget control."
+    },
+    {
+      "id": "t8",
+      "speaker": "alex",
+      "anchor": { "kind": "code", "index": 0, "headingId": "the-agent-loop" },
+      "text": "A stripped-down example of this in code. Keep a fixed instruction prefix, the instructions, the tool definitions, the task, and an append-only transcript. Each turn rebuilds the context from that prefix plus everything accumulated so far, asks the model, inspects the raw reply, and appends it. Tools execute outside the model, and each result flows back into the transcript too. Stop when the work is finished, when the step budget is exhausted, or when the context window is full."
+    },
+    {
+      "id": "t9",
+      "speaker": "sam",
+      "anchor": { "kind": "code", "index": 0, "headingId": "the-agent-loop" },
+      "text": "What makes it a loop rather than a single question is that the decision to keep going belongs to the harness, not the model. The model never remembers anything. It only sees the context you rebuild for it, so that transcript is doing real work."
+    },
+    {
+      "id": "t10",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": "the-agent-loop" },
+      "text": "There is no hidden agent substance here. The useful parts are the pieces around the model: context building, output checking, tool execution, result capture, and the choice to continue. The loop is the skeleton. What flows through it, turn after turn, is context."
+    },
+    {
+      "id": "t11",
+      "speaker": "sam",
+      "anchor": { "kind": "heading", "id": "the-agent-loop" },
+      "text": "So when you debug an agent, you do not interrogate the model's intentions. You inspect the loop: what context went in, what was validated, what ran, what came back. That is the whole job, a deterministic control plane steering a probabilistic engine."
+    }
+  ]
+}
