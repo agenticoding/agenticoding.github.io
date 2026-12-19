@@ -1,0 +1,153 @@
+{
+  "chapterId": "agent-context-state",
+  "sourceHash": "3b46d426216acf053eef8ef525b0ee60ea8046d6fc89a33631a8c334e7d4ff4e",
+  "turns": [
+    {
+      "id": "t1",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": null },
+      "text": "Open with the mental model that frames this whole chapter. An agent holds no private memory. Everything it knows is whatever request it builds for the next model call. Understand that request, and you understand the agent's behavior."
+    },
+    {
+      "id": "t2",
+      "speaker": "sam",
+      "anchor": { "kind": "heading", "id": null },
+      "text": "So debugging an agent means inspecting the request, not interrogating the model. Anything left out of the context simply never happened, as far as the model is concerned."
+    },
+    {
+      "id": "t3",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "everything-useful-becomes-context"
+      },
+      "text": "Right, and that shapes the practical view. Against the provider's API, this context is a provider-native message array carrying roles, tool schemas, and tool-result blocks. Down at the model, the same material is an ordered token stream. For day-to-day agent work, picture it as one long append-only log."
+    },
+    {
+      "id": "t4",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "everything-useful-becomes-context"
+      },
+      "text": "The model retains nothing between calls; the harness is what makes the previous step matter. It keeps appending everything that happened to the next request, so the model always sees the accumulated record. Nothing alters behavior until it lands in a later call. A failed test sits inert until the agent carries it forward."
+    },
+    {
+      "id": "t5",
+      "speaker": "sam",
+      "anchor": {
+        "kind": "heading",
+        "id": "everything-useful-becomes-context"
+      },
+      "text": "That stable structure is also why prompt caching works. Agent conversations hold a long fixed prefix, the system setup, tool definitions, earlier turns, and then grow by appending. Providers reuse the cached prefix, so the next call mostly pays for the fresh input, the output, and the tool activity."
+    },
+    {
+      "id": "t6",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": "what-enters-the-request" },
+      "text": "A model request is never just your latest prompt. It can bundle a lot: system or developer instructions that pin behavior, safety, and output format; tool definitions with names and schemas; the conversation history replayed; and the tool calls the assistant already emitted."
+    },
+    {
+      "id": "t7",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": "what-enters-the-request" },
+      "text": "Add the observations those tools returned: command output, file contents, test failures, API responses. Add retrieved context like docs, tickets, and memory records. Then the current user request sits on top. It all ships in one request, but it is not semantically flat."
+    },
+    {
+      "id": "t8",
+      "speaker": "sam",
+      "anchor": { "kind": "heading", "id": "what-enters-the-request" },
+      "text": "And because models are trained on role hierarchies and tool-use formats, they read those pieces differently. A tool output is evidence reported by the world, not a fresh command. A tool schema is a contract describing what the model may invoke."
+    },
+    {
+      "id": "t9",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": "role-determines-meaning" },
+      "text": "That is the heart of roles. Some sections outrank others: system or developer text carries more authority than a user message, and a tool result is environmental evidence, not a directive. The harness chooses not just what content goes in, but which role carries it, and that choice changes how the same words are interpreted."
+    },
+    {
+      "id": "t10",
+      "speaker": "sam",
+      "anchor": { "kind": "heading", "id": "role-determines-meaning" },
+      "text": "So the same sentence could read as a rule, a request, or a report depending on the slot it rides in. Getting it wrong invites the wrong interpretation."
+    },
+    {
+      "id": "t11",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-context-window-looks-like"
+      },
+      "text": "Watch the window grow in practice. You ask the agent to trace the signup flow and locate where email checks belong. Your prompt enters first. The model fires a tool call, the harness runs it externally, and the outcome returns as an observation. On the next call, the model reads the expanded context and proceeds."
+    },
+    {
+      "id": "t12",
+      "speaker": "alex",
+      "anchor": { "kind": "figure", "index": 0 },
+      "text": "Here is the mechanism beneath it all. The model starts each turn empty. The harness assembles the window fresh, choosing what goes in and which role each piece plays: instructions, schemas, prior turns, memory, a tool call, the result it returned, your request. None of those are interchangeable filler."
+    },
+    {
+      "id": "t13",
+      "speaker": "sam",
+      "anchor": { "kind": "figure", "index": 0 },
+      "text": "So an observation is inert until the harness folds it into a future request. A red test or a repo convention only starts steering after some later call actually carries it."
+    },
+    {
+      "id": "t14",
+      "speaker": "alex",
+      "anchor": {
+        "kind": "heading",
+        "id": "what-the-context-window-looks-like"
+      },
+      "text": "One subtlety. Some providers represent context as their own message objects rather than a single string, and some summarize internal reasoning into condensed thinking notes. Either way the rule holds: nothing affects future behavior until the harness writes it back into the next request."
+    },
+    {
+      "id": "t15",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": "the-stateless-advantage" },
+      "text": "That rebuild-every-call design is a superpower. Because the harness reconstructs context, it can wipe it, branch it, shrink it, or trim it. Want an independent review, an alternate design, or a clean re-run? Open a fresh context and earlier drift doesn't follow. The software, not the model, decides what carries over."
+    },
+    {
+      "id": "t16",
+      "speaker": "sam",
+      "anchor": { "kind": "heading", "id": "the-stateless-advantage" },
+      "text": "So statelessness isn't a limitation. It's the handle that lets me branch experiments and isolate mistakes cleanly."
+    },
+    {
+      "id": "t17",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": "memory-is-retrieval-not-recall" },
+      "text": "Last piece: memory. Forget the idea that the model has any. An LLM carries nothing from your project conventions, prior sessions, or domain knowledge unless the agent stores it, retrieves it, and routes it back into a future call. Memory is just one more source the harness can inject into the request."
+    },
+    {
+      "id": "t18",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": "memory-is-retrieval-not-recall" },
+      "text": "The common sources: working memory from the current conversation and active files; persistent rules like CLAUDE.md, AGENTS.md, and style guides; summaries that compress long sessions to fit the budget; RAG and search across vectors, knowledge graphs, and indexes; and external records like tickets, design docs, audit logs, and telemetry. They all solve one problem: choosing which tokens earn space in the next request."
+    },
+    {
+      "id": "t19",
+      "speaker": "sam",
+      "anchor": { "kind": "heading", "id": "memory-is-retrieval-not-recall" },
+      "text": "And the quality bar? Good memory retrieves precise, current, source-backed context. Bad memory floods the model with stale summaries and irrelevant vector hits."
+    },
+    {
+      "id": "t20",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": "memory-is-retrieval-not-recall" },
+      "text": "Here is the trap. Anything held in memory is a snapshot of some outside system, a repo, a doc, a service. When the original evolves, the snapshot stays frozen, and nothing raises an alarm. The agent keeps acting on old assumptions until the gap grows obvious. So prefer direct reads of the source; reach for memory only when the environment can't provide it."
+    },
+    {
+      "id": "t21",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": "memory-is-retrieval-not-recall" },
+      "text": "Take ChunkHound as the model. It indexes code structure directly and returns fresh research, search hits, and cited reports on demand, instead of storing extracted facts that silently rot. Retrieval picks which tokens enter the request; the role carrying them decides how the model reads them."
+    },
+    {
+      "id": "t22",
+      "speaker": "sam",
+      "anchor": { "kind": "heading", "id": null },
+      "text": "So the full picture: an agent's mind is the context it assembles. The model keeps no state across turns, so the harness decides what gets rebuilt, which roles carry each piece, and what memory gets injected. Tame the context and you tame the agent."
+    }
+  ]
+}

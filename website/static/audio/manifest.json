@@ -1,6 +1,275 @@
 {
   "version": 1,
   "chapters": {
+    "agent-context-state": {
+      "file": "agent-context-state.mp3",
+      "modelId": "google/gemini-3.8-flash-tts",
+      "speakers": {
+        "alex": "Kore",
+        "sam": "Charon"
+      },
+      "narrationHash": "eebc791fbc525033a554cbbdb966edf6dfa10fb7f0a5feb797db8c7bdf2306dd",
+      "durationMs": 395050,
+      "sampleRate": 44100,
+      "bitrateKbps": 64,
+      "lufs": -20.6,
+      "truePeakDb": -3.5,
+      "marks": [
+        {
+          "startMs": 0,
+          "endMs": 2340,
+          "segmentId": "t0",
+          "label": "Context and Memory",
+          "anchor": {
+            "kind": "heading",
+            "id": null
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 2340,
+          "endMs": 17800,
+          "segmentId": "t1",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": null
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 17800,
+          "endMs": 26940,
+          "segmentId": "t2",
+          "label": "sam",
+          "anchor": {
+            "kind": "heading",
+            "id": null
+          },
+          "speaker": "sam"
+        },
+        {
+          "startMs": 26940,
+          "endMs": 48000,
+          "segmentId": "t3",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "everything-useful-becomes-context"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 48000,
+          "endMs": 67520,
+          "segmentId": "t4",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "everything-useful-becomes-context"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 67520,
+          "endMs": 87580,
+          "segmentId": "t5",
+          "label": "sam",
+          "anchor": {
+            "kind": "heading",
+            "id": "everything-useful-becomes-context"
+          },
+          "speaker": "sam"
+        },
+        {
+          "startMs": 87580,
+          "endMs": 105350,
+          "segmentId": "t6",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "what-enters-the-request"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 105350,
+          "endMs": 125010,
+          "segmentId": "t7",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "what-enters-the-request"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 125010,
+          "endMs": 139390,
+          "segmentId": "t8",
+          "label": "sam",
+          "anchor": {
+            "kind": "heading",
+            "id": "what-enters-the-request"
+          },
+          "speaker": "sam"
+        },
+        {
+          "startMs": 139390,
+          "endMs": 161570,
+          "segmentId": "t9",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "role-determines-meaning"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 161570,
+          "endMs": 172350,
+          "segmentId": "t10",
+          "label": "sam",
+          "anchor": {
+            "kind": "heading",
+            "id": "role-determines-meaning"
+          },
+          "speaker": "sam"
+        },
+        {
+          "startMs": 172350,
+          "endMs": 193210,
+          "segmentId": "t11",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "what-the-context-window-looks-like"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 193210,
+          "endMs": 215510,
+          "segmentId": "t12",
+          "label": "alex",
+          "anchor": {
+            "kind": "figure",
+            "index": 0
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 215510,
+          "endMs": 227170,
+          "segmentId": "t13",
+          "label": "sam",
+          "anchor": {
+            "kind": "figure",
+            "index": 0
+          },
+          "speaker": "sam"
+        },
+        {
+          "startMs": 227170,
+          "endMs": 247190,
+          "segmentId": "t14",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "what-the-context-window-looks-like"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 247190,
+          "endMs": 268410,
+          "segmentId": "t15",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "the-stateless-advantage"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 268410,
+          "endMs": 275370,
+          "segmentId": "t16",
+          "label": "sam",
+          "anchor": {
+            "kind": "heading",
+            "id": "the-stateless-advantage"
+          },
+          "speaker": "sam"
+        },
+        {
+          "startMs": 275370,
+          "endMs": 294470,
+          "segmentId": "t17",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "memory-is-retrieval-not-recall"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 294470,
+          "endMs": 324610,
+          "segmentId": "t18",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "memory-is-retrieval-not-recall"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 324610,
+          "endMs": 335990,
+          "segmentId": "t19",
+          "label": "sam",
+          "anchor": {
+            "kind": "heading",
+            "id": "memory-is-retrieval-not-recall"
+          },
+          "speaker": "sam"
+        },
+        {
+          "startMs": 335990,
+          "endMs": 361070,
+          "segmentId": "t20",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "memory-is-retrieval-not-recall"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 361070,
+          "endMs": 379850,
+          "segmentId": "t21",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "memory-is-retrieval-not-recall"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 379850,
+          "endMs": 395050,
+          "segmentId": "t22",
+          "label": "sam",
+          "anchor": {
+            "kind": "heading",
+            "id": null
+          },
+          "speaker": "sam"
+        }
+      ]
+    },
     "context-files": {
       "file": "context-files.mp3",
       "modelId": "google/gemini-3.8-flash-tts",
