@@ -8,11 +8,11 @@
         "alex": "Kore",
         "sam": "Charon"
       },
-      "narrationHash": "eebc791fbc525033a554cbbdb966edf6dfa10fb7f0a5feb797db8c7bdf2306dd",
-      "durationMs": 395050,
+      "narrationHash": "4bc8eb3d2b142088021667e655d1a0f403eff49ea28c28ea9b2d8c626a3840fe",
+      "durationMs": 437010,
       "sampleRate": 44100,
       "bitrateKbps": 64,
-      "lufs": -20.6,
+      "lufs": -20.8,
       "truePeakDb": -3.5,
       "marks": [
         {
@@ -248,7 +248,7 @@
         },
         {
           "startMs": 361070,
-          "endMs": 379850,
+          "endMs": 378840,
           "segmentId": "t21",
           "label": "alex",
           "anchor": {
@@ -258,9 +258,42 @@
           "speaker": "alex"
         },
         {
-          "startMs": 379850,
-          "endMs": 395050,
+          "startMs": 378840,
+          "endMs": 391860,
           "segmentId": "t22",
+          "label": "sam",
+          "anchor": {
+            "kind": "heading",
+            "id": "memory-is-retrieval-not-recall"
+          },
+          "speaker": "sam"
+        },
+        {
+          "startMs": 391860,
+          "endMs": 405910,
+          "segmentId": "t23",
+          "label": "alex",
+          "anchor": {
+            "kind": "heading",
+            "id": "memory-is-retrieval-not-recall"
+          },
+          "speaker": "alex"
+        },
+        {
+          "startMs": 405910,
+          "endMs": 421810,
+          "segmentId": "t24",
+          "label": "sam",
+          "anchor": {
+            "kind": "heading",
+            "id": "memory-is-retrieval-not-recall"
+          },
+          "speaker": "sam"
+        },
+        {
+          "startMs": 421810,
+          "endMs": 437010,
+          "segmentId": "t25",
           "label": "sam",
           "anchor": {
             "kind": "heading",

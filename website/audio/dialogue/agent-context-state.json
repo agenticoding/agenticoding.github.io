@@ -141,10 +141,28 @@
       "id": "t21",
       "speaker": "alex",
       "anchor": { "kind": "heading", "id": "memory-is-retrieval-not-recall" },
-      "text": "Take ChunkHound as the model. It indexes code structure directly and returns fresh research, search hits, and cited reports on demand, instead of storing extracted facts that silently rot. Retrieval picks which tokens enter the request; the role carrying them decides how the model reads them."
+      "text": "Right. Let's name the tool that builds on this principle. ChunkHound runs locally inside the worktree your agent is working in. It watches files as they change and refreshes its index in real time, so the agent always sees the code as it is right now, including edits it just made."
     },
     {
       "id": "t22",
+      "speaker": "sam",
+      "anchor": { "kind": "heading", "id": "memory-is-retrieval-not-recall" },
+      "text": "And that is the fix for the stale-memory problem. A query returns the current state of the worktree, not a cached copy from earlier. Deep code understanding comes from an index that never goes quiet."
+    },
+    {
+      "id": "t23",
+      "speaker": "alex",
+      "anchor": { "kind": "heading", "id": "memory-is-retrieval-not-recall" },
+      "text": "Full disclosure. ChunkHound is a sister project of this book, and it is the reference implementation of the grounding techniques we teach. It automates most of them, and both projects are free and open source, MIT-licensed."
+    },
+    {
+      "id": "t24",
+      "speaker": "sam",
+      "anchor": { "kind": "heading", "id": "memory-is-retrieval-not-recall" },
+      "text": "And this book is the proof. The agents that built it were grounded by ChunkHound — it would not exist without it. So do not take my word for any of this. Install it, interrogate its answers, try to break it on your own codebase, and let the evidence decide."
+    },
+    {
+      "id": "t25",
       "speaker": "sam",
       "anchor": { "kind": "heading", "id": null },
       "text": "So the full picture: an agent's mind is the context it assembles. The model keeps no state across turns, so the harness decides what gets rebuilt, which roles carry each piece, and what memory gets injected. Tame the context and you tame the agent."
