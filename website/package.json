@@ -19,7 +19,7 @@
     "audit:breakpoints": "node ../scripts/audit-breakpoints.cjs",
     "audit:responsive-diagrams": "node ../scripts/audit-responsive-diagrams.cjs",
     "audit:context-regions": "node ../scripts/audit-context-region-consumers.cjs",
-    "test:browser-contracts": "node ../scripts/test-browser-contracts.cjs",
+    "test:browser-contracts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../scripts/test-browser-contracts.cjs",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",

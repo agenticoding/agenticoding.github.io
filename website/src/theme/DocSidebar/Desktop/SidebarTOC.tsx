@@ -68,6 +68,7 @@ function TocLink({
         sublink ? styles.tocSublink : styles.tocLink,
         active && styles.tocLinkActive
       )}
+      aria-current={active ? 'location' : undefined}
       onClick={handleClick}
     >
       {/* Docusaurus TOC values contain trusted heading markup. */}
